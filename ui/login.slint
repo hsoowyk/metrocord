@@ -1,0 +1,141 @@
+import { Theme, Icons, Img } from "theme.slint";
+import { MButton, TextField, Chip, Card, Icon, Avatar } from "components.slint";
+
+export component LoginView inherits Rectangle {
+    in-out property <int> tab: 0;
+    in property <image> qr-image;
+    in property <string> qr-status;
+    in property <string> qr-avatar;
+    in property <bool> busy;
+    in property <string> error;
+    in property <bool> mfa;
+    callback login-email(string, string);
+    callback submit-mfa(string);
+    callback login-token(string);
+    callback start-qr();
+
+    background: Theme.surface;
+
+    Rectangle {
+        // fundo decorativo suave
+        background: @radial-gradient(circle, Theme.primary-container.with-alpha(0.35) 0%, Theme.surface.with-alpha(0) 70%);
+    }
+
+    Card {
+        width: min(440px, root.width - 32px);
+        height: min(root.height - 32px, 600px);
+        VerticalLayout {
+            padding: 28px;
+            spacing: 18px;
+            HorizontalLayout {
+                spacing: 12px;
+                alignment: start;
+                Rectangle {
+                    width: 44px;
+                    height: 44px;
+                    border-radius: 14px;
+                    background: Theme.primary;
+                    Icon { source: Icons.chat; tint: Theme.on-primary; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Text { text: "Metrocord"; font-size: Theme.headline-small; font-weight: 700; color: Theme.on-surface; }
+                    Text { text: "Entre na sua conta do Discord"; font-size: Theme.body-medium; color: Theme.on-surface-variant; }
+                }
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+                Chip { text: "QR code"; selected: tab == 0; clicked => { tab = 0; start-qr(); } }
+                Chip { text: "E-mail"; selected: tab == 1; clicked => { tab = 1; } }
+                Chip { text: "Token"; selected: tab == 2; clicked => { tab = 2; } }
+            }
+
+            if tab == 0: VerticalLayout {
+                spacing: 14px;
+                alignment: start;
+                Rectangle {
+                    height: 236px;
+                    Rectangle {
+                        width: 220px;
+                        height: 220px;
+                        border-radius: Theme.shape-lg;
+                        background: white;
+                        if qr-image.width > 0: Image {
+                            source: qr-image;
+                            width: 196px;
+                            height: 196px;
+                            image-rendering: pixelated;
+                        }
+                        if qr-image.width == 0: Text { text: "Gerando…"; color: #444; }
+                        if qr-avatar != "": Avatar { url: qr-avatar; size: 56px; name: "?"; }
+                    }
+                }
+                Text {
+                    text: qr-status;
+                    color: Theme.on-surface-variant;
+                    font-size: Theme.body-medium;
+                    horizontal-alignment: center;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: "Abra o app do Discord no celular → Configurações → Escanear QR code.";
+                    color: Theme.on-surface-variant;
+                    font-size: Theme.body-small;
+                    horizontal-alignment: center;
+                    wrap: word-wrap;
+                }
+            }
+
+            if tab == 1 && !mfa: VerticalLayout {
+                spacing: 12px;
+                alignment: start;
+                email := TextField { label: "E-mail ou telefone"; accepted => { pass.focus-input(); } }
+                pass := TextField { label: "Senha"; password: true; accepted => { login-email(email.text, pass.text); } }
+                MButton {
+                    text: busy ? "Entrando…" : "Entrar";
+                    enabled: !busy && email.text != "" && pass.text != "";
+                    clicked => { login-email(email.text, pass.text); }
+                }
+            }
+
+            if tab == 1 && mfa: VerticalLayout {
+                spacing: 12px;
+                alignment: start;
+                Text { text: "Autenticação em duas etapas"; font-size: Theme.title-medium; color: Theme.on-surface; }
+                code := TextField { label: "Código de 6 dígitos ou de backup"; accepted => { submit-mfa(code.text); } }
+                MButton { text: busy ? "Verificando…" : "Confirmar"; enabled: !busy && code.text != ""; clicked => { submit-mfa(code.text); } }
+            }
+
+            if tab == 2: VerticalLayout {
+                spacing: 12px;
+                alignment: start;
+                tok := TextField {
+                    label: "Token";
+                    password: true;
+                    supporting: "Fica salvo só neste computador (arquivo com permissão 600).";
+                    accepted => { login-token(tok.text); }
+                }
+                MButton { text: "Entrar"; enabled: tok.text != ""; clicked => { login-token(tok.text); } }
+            }
+
+            if error != "": Rectangle {
+                border-radius: Theme.shape-md;
+                background: Theme.error-container;
+                min-height: 40px;
+                HorizontalLayout {
+                    padding: 10px;
+                    Text { text: error; color: Theme.on-error-container; wrap: word-wrap; font-size: Theme.body-medium; vertical-alignment: center; }
+                }
+            }
+            Rectangle { vertical-stretch: 1; }
+            Text {
+                text: "Clientes de terceiros não são oficialmente permitidos pelo Discord. Use por sua conta e risco.";
+                color: Theme.on-surface-variant.with-alpha(0.8);
+                font-size: Theme.label-small;
+                wrap: word-wrap;
+                horizontal-alignment: center;
+            }
+        }
+    }
+}

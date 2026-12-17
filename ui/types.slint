@@ -1,0 +1,213 @@
+export struct GuildItem {
+    id: string,
+    name: string,
+    icon: string,
+    initials: string,
+    unread: bool,
+    mentions: int,
+    selected: bool,
+    muted: bool,
+    // pastas
+    is-folder: bool,
+    folder-id: string,
+    folder-open: bool,
+    folder-color: color,
+    in-folder: bool,
+    folder-icons: [string],
+}
+
+// kind: 0 texto, 1 voz, 2 categoria, 3 anúncios, 4 fórum, 5 thread, 6 palco, 7 DM, 8 grupo, 9 usuário em voz, 10 regras
+export struct ChannelItem {
+    id: string,
+    name: string,
+    kind: int,
+    unread: bool,
+    mentions: int,
+    selected: bool,
+    muted: bool,
+    collapsed: bool,
+    locked: bool,
+    nsfw: bool,
+    icon: string,
+    initials: string,
+    status: int,
+    subtitle: string,
+    parent: string,
+}
+
+export struct ReactionItem {
+    key: string,
+    label: string,
+    img: string,
+    count: int,
+    me: bool,
+}
+
+export struct AttachmentItem {
+    url: string,
+    open-url: string,
+    name: string,
+    size: string,
+    preview: string,
+    w: int,
+    h: int,
+    is-image: bool,
+    is-video: bool,
+    spoiler: bool,
+    alt: string,
+}
+
+export struct EmbedFieldItem {
+    name: string,
+    value: styled-text,
+    inline: bool,
+}
+
+export struct EmbedItem {
+    color: color,
+    has-color: bool,
+    provider: string,
+    author: string,
+    author-icon: string,
+    title: string,
+    url: string,
+    description: styled-text,
+    has-description: bool,
+    fields: [EmbedFieldItem],
+    footer: string,
+    image: string,
+    image-w: int,
+    image-h: int,
+    thumb: string,
+    is-media: bool,
+    is-video: bool,
+}
+
+export struct PollOption {
+    id: int,
+    text: string,
+    votes: int,
+    percent: float,
+    me: bool,
+}
+
+export struct MessageItem {
+    id: string,
+    channel-id: string,
+    author-id: string,
+    author-name: string,
+    author-color: color,
+    has-color: bool,
+    avatar: string,
+    bot: bool,
+    timestamp: string,
+    full-timestamp: string,
+    short-time: string,
+    grouped: bool,
+    content: styled-text,
+    has-content: bool,
+    jumbo: bool,
+    edited: bool,
+    mentioned: bool,
+    pinned: bool,
+    system: bool,
+    system-icon: int,
+    is-mine: bool,
+    pending: bool,
+    failed: bool,
+    day-separator: string,
+    new-separator: bool,
+    has-reply: bool,
+    reply-id: string,
+    reply-author: string,
+    reply-avatar: string,
+    reply-color: color,
+    reply-text: string,
+    attachments: [AttachmentItem],
+    embeds: [EmbedItem],
+    reactions: [ReactionItem],
+    stickers: [AttachmentItem],
+    has-poll: bool,
+    poll-question: string,
+    poll-options: [PollOption],
+    poll-footer: string,
+    poll-closed: bool,
+    forwarded: bool,
+    thread-name: string,
+    thread-id: string,
+    interaction: string,
+    channel-name: string,
+}
+
+export struct MemberItem {
+    id: string,
+    name: string,
+    color: color,
+    has-color: bool,
+    avatar: string,
+    status: int,
+    activity: string,
+    is-header: bool,
+    bot: bool,
+    owner: bool,
+}
+
+export struct FriendItem {
+    id: string,
+    name: string,
+    username: string,
+    avatar: string,
+    status: int,
+    activity: string,
+    kind: int,
+}
+
+export struct SuggestionItem {
+    label: string,
+    detail: string,
+    insert: string,
+    img: string,
+    glyph: string,
+}
+
+export struct EmojiItem {
+    name: string,
+    glyph: string,
+    img: string,
+    key: string,
+}
+
+export struct RoleChip {
+    name: string,
+    color: color,
+}
+
+export struct ProfileData {
+    id: string,
+    name: string,
+    username: string,
+    avatar: string,
+    banner-color: color,
+    pronouns: string,
+    bio: styled-text,
+    has-bio: bool,
+    status: int,
+    activity: string,
+    since: string,
+    member-since: string,
+    roles: [RoleChip],
+    mutual: string,
+    bot: bool,
+    is-friend: bool,
+    is-me: bool,
+    loading: bool,
+}
+
+export struct SwitchItem {
+    id: string,
+    kind: int, // 0 canal, 1 DM, 2 servidor
+    label: string,
+    detail: string,
+    icon: string,
+    unread: bool,
+}

@@ -1,0 +1,584 @@
+import { Palette } from "std-widgets.slint";
+import { Theme, Img, Icons } from "theme.slint";
+import { Actions } from "globals.slint";
+import { GuildItem, ChannelItem, MessageItem, MemberItem, FriendItem, SuggestionItem, EmojiItem, ProfileData, SwitchItem } from "types.slint";
+import { StateLayer, Icon, IconButton, Avatar, Divider, MButton, Scrim, MenuRow, Card } from "components.slint";
+import { LoginView } from "login.slint";
+import { GuildRail, ChannelList } from "sidebar.slint";
+import { Composer, MessageList, MemberList } from "chat.slint";
+import { SidePanel, FriendsView, EmojiPicker, ProfileCard, QuickSwitcher, InputDialog, ConfirmDialog, ImageViewer } from "panels.slint";
+import { SettingsView } from "settings.slint";
+
+export { Theme, Img, Actions, GuildItem, ChannelItem, MessageItem, MemberItem, FriendItem, SuggestionItem, EmojiItem, ProfileData, SwitchItem }
+
+export component AppWindow inherits Window {
+    title: window-title;
+    preferred-width: 1240px;
+    preferred-height: 780px;
+    min-width: 400px;
+    min-height: 480px;
+    background: Theme.surface;
+    default-font-size: Theme.body-medium;
+    icon: @image-url("icons/chat_bubble.svg");
+
+    in property <string> window-title: "Metrocord";
+    out property <bool> system-dark: Palette.color-scheme == ColorScheme.dark;
+    changed system-dark => { theme-changed(); }
+    // 0 carregando, 1 login, 2 principal
+    in-out property <int> screen: 0;
+    in property <string> splash-text: "Conectando…";
+
+    // ---- login
+    in-out property <int> login-tab: 0;
+    in property <image> qr-image;
+    in property <string> qr-status;
+    in property <string> qr-avatar;
+    in property <bool> login-busy;
+    in property <string> login-error;
+    in property <bool> login-mfa;
+    callback login-email(string, string);
+    callback submit-mfa(string);
+    callback login-token(string);
+    callback start-qr();
+
+    // ---- navegação
+    in property <[GuildItem]> guilds;
+    in property <bool> home-selected: true;
+    in property <int> home-badge;
+    in property <[ChannelItem]> channels;
+    in property <string> guild-title;
+    in property <string> guild-subtitle;
+    in property <bool> friends-selected: true;
+    in property <int> pending-friends;
+    callback select-home();
+    callback select-guild(string);
+    callback toggle-folder(string);
+    callback guild-action(string, string);
+    callback add-server();
+    callback select-channel(string);
+    callback toggle-category(string);
+    callback channel-action(string, string);
+    callback open-friends();
+
+    // ---- canal atual
+    in property <string> channel-name;
+    in property <string> channel-topic;
+    in property <int> channel-kind;
+    in property <[MessageItem]> messages;
+    in property <bool> messages-loading;
+    in property <bool> messages-has-more;
+    in property <bool> can-manage;
+    in property <bool> can-send: true;
+    in property <string> welcome-title;
+    in property <string> welcome-text;
+    in property <string> typing-text;
+    in property <string> slowmode-text;
+    in property <string> composer-placeholder;
+    in property <string> reply-name;
+    in property <bool> reply-ping: true;
+    in property <bool> editing;
+    in property <[string]> pending-files;
+    in property <[SuggestionItem]> suggestions;
+    in-out property <int> suggestion-index;
+    in-out property <string> composer-text;
+    callback send();
+    callback composer-edited(string);
+    callback composer-cancel();
+    callback toggle-reply-ping();
+    callback attach();
+    callback remove-file(int);
+    callback up-pressed() -> bool;
+    callback accept-suggestion(int);
+    callback paste-image() -> bool;
+    callback load-older();
+    callback messages-scrolled();
+
+    // ---- membros
+    in-out property <bool> show-members: true;
+    in property <bool> members-available;
+    in property <[MemberItem]> members;
+    in property <string> members-title;
+    callback members-range(int, int);
+
+    // ---- usuário
+    in property <string> me-name;
+    in property <string> me-username;
+    in property <string> me-avatar;
+    in property <int> me-status: 1;
+    in property <string> me-custom;
+    in property <string> me-email;
+    in property <string> me-phone;
+    in property <bool> me-mfa;
+    in property <string> me-id;
+    in property <string> conn-text;
+    callback set-status(int);
+    callback set-custom-status(string);
+
+    // ---- amigos
+    in property <[FriendItem]> friends;
+    in-out property <int> friends-tab;
+    callback friends-tab-changed(int);
+    callback friend-message(string);
+    callback friend-accept(string);
+    callback friend-remove(string);
+    callback add-friend(string);
+
+    // ---- painéis
+    in-out property <int> side-panel: 0; // 0 nenhum, 1 fixadas, 2 busca
+    in property <[MessageItem]> panel-items;
+    in property <string> panel-status;
+    in property <bool> panel-more;
+    callback open-pins();
+    callback search(string);
+    callback search-more();
+
+    in-out property <bool> show-emoji;
+    in property <[EmojiItem]> emojis;
+    callback emoji-search(string);
+    callback emoji-pick(string);
+
+    in-out property <bool> show-profile;
+    in property <ProfileData> profile;
+    callback profile-message();
+    callback profile-add-friend();
+
+    in-out property <bool> show-switcher;
+    in property <[SwitchItem]> switch-items;
+    callback switcher-query(string);
+    callback switcher-choose(int);
+
+    in-out property <bool> show-settings;
+    in property <string> version;
+    in property <string> mem-usage;
+    in-out property <int> theme-mode;
+    in-out property <color> seed: #6750A4;
+    in-out property <bool> notifications: true;
+    in-out property <bool> notify-all-dms: true;
+    in-out property <bool> send-typing: true;
+    callback logout();
+    callback theme-changed();
+    callback settings-changed();
+    callback copy-token();
+    callback open-settings();
+
+    // diálogos genéricos
+    in-out property <bool> show-input;
+    in property <string> input-title;
+    in property <string> input-label;
+    in property <string> input-description;
+    in property <string> input-confirm: "Salvar";
+    in-out property <string> input-value;
+    callback input-ok(string);
+
+    in-out property <bool> show-confirm;
+    in property <string> confirm-title;
+    in property <string> confirm-text;
+    in property <string> confirm-button: "Confirmar";
+    callback confirm-ok();
+
+    in-out property <bool> show-image;
+    in property <string> image-url;
+    in property <string> image-open-url;
+    in property <int> image-w;
+    in property <int> image-h;
+
+    in property <string> toast;
+    in-out property <bool> show-status-menu;
+    in-out property <bool> drawer-open;
+
+    // utilidades chamadas pelo Rust
+    public function scroll-bottom() { ml.scroll-bottom(); }
+    public function scroll-to-row(row: int) { ml.scroll-to-row(row); }
+    public function focus-composer() { if screen == 2 { composer.focus-input(); } }
+    public function composer-cursor-end() { composer.set-cursor-end(); }
+    public function messages-at-bottom() -> bool { return ml.at-bottom; }
+    public function messages-content-height() -> length { return ml.content-height; }
+    public function messages-content-y() -> length { return ml.content-y; }
+    public function set-messages-content-y(y: length) { ml.content-y = y; }
+    public function copy-to-clipboard(text: string) {
+        clip.text = text;
+        clip.select-all();
+        clip.copy();
+        clip.text = "";
+    }
+
+    property <bool> narrow: root.width < 760px;
+    property <bool> wide: root.width >= 1100px;
+
+    // TextInput invisível usado para copiar para a área de transferência
+    clip := TextInput { visible: false; width: 0; height: 0; }
+
+    if screen == 0: Rectangle {
+        background: Theme.surface;
+        VerticalLayout {
+            alignment: center;
+            spacing: 16px;
+            Rectangle {
+                height: 72px;
+                Rectangle {
+                    width: 72px; height: 72px; border-radius: 24px; background: Theme.primary;
+                    Icon { source: Icons.chat; tint: Theme.on-primary; width: 40px; height: 40px; }
+                }
+            }
+            Text { text: splash-text; horizontal-alignment: center; color: Theme.on-surface-variant; font-size: Theme.body-large; }
+        }
+    }
+
+    if screen == 1: LoginView {
+        tab <=> root.login-tab;
+        qr-image: root.qr-image;
+        qr-status: root.qr-status;
+        qr-avatar: root.qr-avatar;
+        busy: root.login-busy;
+        error: root.login-error;
+        mfa: root.login-mfa;
+        login-email(a, b) => { root.login-email(a, b); }
+        submit-mfa(c) => { root.submit-mfa(c); }
+        login-token(t) => { root.login-token(t); }
+        start-qr => { root.start-qr(); }
+    }
+
+    main := FocusScope {
+        visible: screen == 2;
+        enabled: screen == 2;
+        capture-key-pressed(e) => {
+            if e.modifiers.control && (e.text == "k" || e.text == "K") { show-switcher = true; return accept; }
+            if e.modifiers.control && e.text == "," { open-settings(); return accept; }
+            if e.text == Key.Escape {
+                if show-image { show-image = false; return accept; }
+                if show-emoji { show-emoji = false; return accept; }
+                if show-profile { show-profile = false; return accept; }
+                if show-switcher { show-switcher = false; return accept; }
+                if show-status-menu { show-status-menu = false; return accept; }
+                if side-panel != 0 && !editing && reply-name == "" { side-panel = 0; return accept; }
+            }
+            if e.modifiers.alt && e.text == Key.UpArrow { Actions.open-url("nav:prev"); return accept; }
+            if e.modifiers.alt && e.text == Key.DownArrow { Actions.open-url("nav:next"); return accept; }
+            return reject;
+        }
+
+        HorizontalLayout {
+            x: 0;
+            y: 0;
+            width: root.width;
+            height: root.height;
+            if !narrow || drawer-open: GuildRail {
+                guilds: root.guilds;
+                home-selected: root.home-selected;
+                home-badge: root.home-badge;
+                select-home => { root.select-home(); }
+                select-guild(id) => { root.select-guild(id); }
+                toggle-folder(id) => { root.toggle-folder(id); }
+                guild-action(id, a) => { root.guild-action(id, a); }
+                add-server => { root.add-server(); }
+            }
+            if !narrow || drawer-open: VerticalLayout {
+                width: narrow ? root.width - 72px : 264px;
+                ChannelList {
+                    vertical-stretch: 1;
+                    channels: root.channels;
+                    title: root.guild-title;
+                    subtitle: root.guild-subtitle;
+                    is-home: root.home-selected;
+                    friends-selected: root.friends-selected;
+                    pending-friends: root.pending-friends;
+                    select-channel(id) => { root.drawer-open = false; root.select-channel(id); }
+                    toggle-category(id) => { root.toggle-category(id); }
+                    channel-action(id, a) => { root.channel-action(id, a); }
+                    open-friends => { root.drawer-open = false; root.open-friends(); }
+                    open-switcher => { root.show-switcher = true; }
+                }
+                // painel do usuário
+                Rectangle {
+                    height: 60px;
+                    background: Theme.surface-container;
+                    HorizontalLayout {
+                        padding-left: 8px;
+                        padding-right: 4px;
+                        spacing: 8px;
+                        Rectangle {
+                            horizontal-stretch: 1;
+                            border-radius: Theme.shape-md;
+                            StateLayer { border-radius: parent.border-radius; hover: uta.has-hover; }
+                            uta := TouchArea { mouse-cursor: pointer; clicked => { show-status-menu = !show-status-menu; } }
+                            HorizontalLayout {
+                                padding: 6px;
+                                spacing: 10px;
+                                Avatar { y: 4px; url: me-avatar; name: "?"; size: 36px; status: me-status; ring: Theme.surface-container; }
+                                VerticalLayout {
+                                    alignment: center;
+                                    Text { text: me-name; font-size: Theme.label-large; font-weight: 600; color: Theme.on-surface; overflow: elide; }
+                                    Text {
+                                        text: conn-text != "" ? conn-text : me-custom != "" ? me-custom : me-username;
+                                        font-size: Theme.label-small;
+                                        color: conn-text != "" ? Theme.error : Theme.on-surface-variant;
+                                        overflow: elide;
+                                    }
+                                }
+                            }
+                        }
+                        IconButton { y: 10px; icon: Icons.settings; hint: "Configurações"; clicked => { open-settings(); } }
+                    }
+                }
+            }
+
+            // área central
+            Rectangle {
+                horizontal-stretch: 1;
+                visible: !narrow || !drawer-open;
+                background: Theme.surface;
+
+                if home-selected && friends-selected: FriendsView {
+                    friends: root.friends;
+                    tab <=> root.friends-tab;
+                    pending-count: root.pending-friends;
+                    tab-changed(t) => { root.friends-tab-changed(t); }
+                    message(id) => { root.friend-message(id); }
+                    accept(id) => { root.friend-accept(id); }
+                    remove(id) => { root.friend-remove(id); }
+                    add-friend(u) => { root.add-friend(u); }
+                    menu => { root.drawer-open = true; }
+                }
+
+                VerticalLayout {
+                    visible: !(home-selected && friends-selected);
+                    // cabeçalho
+                    Rectangle {
+                        height: 56px;
+                        HorizontalLayout {
+                            padding-left: narrow ? 4px : 16px;
+                            padding-right: 8px;
+                            spacing: 8px;
+                            if narrow: IconButton { y: 8px; icon: Icons.menu; clicked => { drawer-open = true; } }
+                            Icon {
+                                y: 16px;
+                                source: channel-kind == 7 ? Icons.at : channel-kind == 8 ? Icons.group : channel-kind == 3 ? Icons.campaign : channel-kind == 5 ? Icons.chat : channel-kind == 1 ? Icons.volume : channel-kind == 4 ? Icons.forum : Icons.tag;
+                            }
+                            Text { text: channel-name; font-size: Theme.title-medium; font-weight: 600; color: Theme.on-surface; vertical-alignment: center; overflow: elide; }
+                            if channel-topic != "" && !narrow: Rectangle { width: 1px; height: 24px; y: 16px; background: Theme.outline-variant; }
+                            Text {
+                                text: narrow ? "" : channel-topic;
+                                font-size: Theme.body-small;
+                                color: Theme.on-surface-variant;
+                                vertical-alignment: center;
+                                overflow: elide;
+                                horizontal-stretch: 1;
+                            }
+                            IconButton { y: 8px; icon: Icons.pin; selected: side-panel == 1; hint: "Mensagens fixadas"; clicked => { if side-panel == 1 { side-panel = 0; } else { open-pins(); } } }
+                            if members-available: IconButton { y: 8px; icon: Icons.group; selected: show-members; hint: "Lista de membros"; clicked => { show-members = !show-members; } }
+                            IconButton { y: 8px; icon: Icons.search; selected: side-panel == 2; hint: "Buscar"; clicked => { side-panel = side-panel == 2 ? 0 : 2; } }
+                        }
+                        Divider { y: parent.height - 1px; }
+                    }
+                    HorizontalLayout {
+                        vertical-stretch: 1;
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            ml := MessageList {
+                                vertical-stretch: 1;
+                                messages: root.messages;
+                                can-manage: root.can-manage;
+                                loading: root.messages-loading;
+                                has-more: root.messages-has-more;
+                                welcome-title: root.welcome-title;
+                                welcome-text: root.welcome-text;
+                                load-older => { root.load-older(); }
+                                scrolled => { root.messages-scrolled(); }
+                            }
+                            composer := Composer {
+                                text <=> root.composer-text;
+                                placeholder: root.composer-placeholder;
+                                enabled: root.can-send;
+                                reply-name: root.reply-name;
+                                reply-ping: root.reply-ping;
+                                editing: root.editing;
+                                files: root.pending-files;
+                                suggestions: root.suggestions;
+                                suggestion-index <=> root.suggestion-index;
+                                typing: root.typing-text;
+                                slowmode: root.slowmode-text;
+                                send => { root.send(); }
+                                edited(t) => { root.composer-edited(t); }
+                                cancel => { root.composer-cancel(); }
+                                toggle-ping => { root.toggle-reply-ping(); }
+                                attach => { root.attach(); }
+                                remove-file(i) => { root.remove-file(i); }
+                                emoji => { Actions.pick-emoji(""); }
+                                up-pressed => { return root.up-pressed(); }
+                                accept-suggestion(i) => { root.accept-suggestion(i); }
+                                paste-image => { return root.paste-image(); }
+                            }
+                        }
+                        if side-panel == 0 && show-members && members-available && wide: MemberList {
+                            members: root.members;
+                            title: root.members-title;
+                            scrolled-to(a, b) => { root.members-range(a, b); }
+                        }
+                        if side-panel != 0 && !narrow: SidePanel {
+                            title: side-panel == 1 ? "Mensagens fixadas" : "Buscar";
+                            searchable: side-panel == 2;
+                            items: root.panel-items;
+                            status: root.panel-status;
+                            more: root.panel-more;
+                            close => { side-panel = 0; }
+                            search(q) => { root.search(q); }
+                            load-more => { root.search-more(); }
+                        }
+                    }
+                }
+            }
+        }
+
+        // overlay: painel lateral em telas estreitas
+        if side-panel != 0 && narrow: Rectangle {
+            background: Theme.surface;
+            SidePanel {
+                width: parent.width;
+                title: side-panel == 1 ? "Mensagens fixadas" : "Buscar";
+                searchable: side-panel == 2;
+                items: root.panel-items;
+                status: root.panel-status;
+                more: root.panel-more;
+                close => { side-panel = 0; }
+                search(q) => { root.search(q); }
+                load-more => { root.search-more(); }
+            }
+        }
+
+        // menu de status
+        if show-status-menu: Rectangle {
+            TouchArea { clicked => { show-status-menu = false; } }
+            Card {
+                x: 8px;
+                y: root.height - self.height - 68px;
+                width: 260px;
+                height: sl.preferred-height;
+                border-radius: Theme.shape-md;
+                sl := VerticalLayout {
+                    padding-top: 6px;
+                    padding-bottom: 6px;
+                    MenuRow { text: "Online"; dot: Theme.online; clicked => { show-status-menu = false; set-status(1); } }
+                    MenuRow { text: "Ausente"; dot: Theme.idle; clicked => { show-status-menu = false; set-status(2); } }
+                    MenuRow { text: "Não perturbe"; dot: Theme.dnd; clicked => { show-status-menu = false; set-status(3); } }
+                    MenuRow { text: "Invisível"; dot: Theme.offline; clicked => { show-status-menu = false; set-status(0); } }
+                    Divider { }
+                    MenuRow { text: me-custom != "" ? "Editar status personalizado" : "Definir status personalizado"; icon: Icons.mood; clicked => { show-status-menu = false; set-custom-status(me-custom); } }
+                    MenuRow { text: "Copiar meu ID"; icon: Icons.copy; clicked => { show-status-menu = false; Actions.copy(me-id); } }
+                    MenuRow { text: "Configurações"; icon: Icons.settings; clicked => { show-status-menu = false; open-settings(); } }
+                }
+            }
+        }
+
+        if show-emoji: Rectangle {
+            TouchArea { clicked => { show-emoji = false; } }
+            EmojiPicker {
+                x: max(8px, root.width - self.width - (side-panel != 0 ? 400px : 24px));
+                y: max(8px, root.height - self.height - 90px);
+                emojis: root.emojis;
+                search(q) => { root.emoji-search(q); }
+                pick(k) => { root.emoji-pick(k); }
+                close => { show-emoji = false; }
+            }
+        }
+
+        if show-profile: Scrim {
+            dismiss => { show-profile = false; }
+            ProfileCard {
+                width: min(340px, root.width - 24px);
+                p: root.profile;
+                message => { show-profile = false; root.profile-message(); }
+                add-friend => { root.profile-add-friend(); }
+                close => { show-profile = false; }
+            }
+        }
+
+        if show-switcher: Scrim {
+            dismiss => { show-switcher = false; }
+            QuickSwitcher {
+                y: 80px;
+                width: min(560px, root.width - 24px);
+                items: root.switch-items;
+                query(q) => { root.switcher-query(q); }
+                choose(i) => { show-switcher = false; root.switcher-choose(i); }
+                close => { show-switcher = false; }
+            }
+        }
+
+        if show-settings: SettingsView {
+            me-name: root.me-name;
+            me-username: root.me-username;
+            me-avatar: root.me-avatar;
+            me-email: root.me-email;
+            me-phone: root.me-phone;
+            me-mfa: root.me-mfa;
+            me-id: root.me-id;
+            version: root.version;
+            mem-usage: root.mem-usage;
+            theme-mode <=> root.theme-mode;
+            seed <=> root.seed;
+            notifications <=> root.notifications;
+            notify-all-dms <=> root.notify-all-dms;
+            send-typing <=> root.send-typing;
+            close => { show-settings = false; }
+            logout => { show-settings = false; root.logout(); }
+            theme-changed => { root.theme-changed(); }
+            settings-changed => { root.settings-changed(); }
+            copy-token => { root.copy-token(); }
+            open-url(u) => { Actions.open-url(u); }
+        }
+
+        if show-image: ImageViewer {
+            url: root.image-url;
+            open-url: root.image-open-url;
+            w: root.image-w;
+            h: root.image-h;
+            close => { show-image = false; }
+        }
+
+        if show-input: Scrim {
+            dismiss => { show-input = false; }
+            InputDialog {
+                width: min(420px, root.width - 24px);
+                title: root.input-title;
+                label: root.input-label;
+                description: root.input-description;
+                confirm: root.input-confirm;
+                value <=> root.input-value;
+                ok(v) => { show-input = false; root.input-ok(v); }
+                cancel => { show-input = false; }
+            }
+        }
+
+        if show-confirm: Scrim {
+            dismiss => { show-confirm = false; }
+            ConfirmDialog {
+                width: min(400px, root.width - 24px);
+                title: root.confirm-title;
+                text: root.confirm-text;
+                confirm: root.confirm-button;
+                ok => { show-confirm = false; root.confirm-ok(); }
+                cancel => { show-confirm = false; }
+            }
+        }
+    }
+
+    // snackbar M3
+    if toast != "": Rectangle {
+        y: root.height - self.height - 24px;
+        width: min(480px, root.width - 32px);
+        height: tt.preferred-height + 28px;
+        border-radius: Theme.shape-xs;
+        background: Theme.inverse-surface;
+        drop-shadow-blur: 8px;
+        drop-shadow-color: #00000060;
+        tt := Text {
+            x: 16px;
+            width: parent.width - 32px;
+            text: toast;
+            color: Theme.inverse-on-surface;
+            font-size: Theme.body-medium;
+            wrap: word-wrap;
+            vertical-alignment: center;
+        }
+    }
+}

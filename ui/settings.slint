@@ -1,0 +1,194 @@
+import { ScrollView, Slider } from "std-widgets.slint";
+import { Theme, Icons, Img } from "theme.slint";
+import { StateLayer, Icon, IconButton, Avatar, Divider, MButton, Chip, SwitchRow, MenuRow, TextField } from "components.slint";
+
+export component SettingsView inherits Rectangle {
+    in property <string> me-name;
+    in property <string> me-username;
+    in property <string> me-avatar;
+    in property <string> me-email;
+    in property <string> me-phone;
+    in property <bool> me-mfa;
+    in property <string> me-id;
+    in property <string> version;
+    in property <string> mem-usage;
+    in-out property <int> section: 0;
+    in-out property <int> theme-mode: 0; // 0 sistema, 1 escuro, 2 claro, 3 AMOLED
+    in-out property <color> seed;
+    in-out property <bool> notifications;
+    in-out property <bool> notify-all-dms: true;
+    in-out property <bool> send-typing: true;
+    in-out property <bool> compact <=> Theme.compact;
+    in-out property <bool> show-embeds <=> Theme.show-embeds;
+    in-out property <bool> show-images <=> Theme.show-images;
+    in-out property <bool> dev-mode <=> Theme.dev-mode;
+    in-out property <float> scale <=> Theme.scale;
+    in-out property <bool> follow-system-accent;
+    callback close();
+    callback logout();
+    callback theme-changed();
+    callback settings-changed();
+    callback copy-token();
+    callback open-url(string);
+
+    background: Theme.surface;
+    property <[color]> seeds: [#6750A4, #5865F2, #0B57D0, #006A6A, #386A20, #8B5000, #B3261E, #984061, #7D5260, #5C6BC0, #00897B, #F4511E];
+
+    HorizontalLayout {
+        Rectangle {
+            width: root.width < 700px ? 0 : 240px;
+            visible: root.width >= 700px;
+            background: Theme.surface-container-low;
+            VerticalLayout {
+                padding: 12px;
+                spacing: 2px;
+                Text { text: "CONFIGURAÇÕES"; height: 36px; x: 12px; vertical-alignment: center; font-size: Theme.label-small; font-weight: 700; color: Theme.on-surface-variant; }
+                for s[i] in ["Minha conta", "Aparência", "Notificações", "Privacidade", "Avançado", "Sobre"]: Rectangle {
+                    height: 44px;
+                    border-radius: 22px;
+                    background: section == i ? Theme.secondary-container : transparent;
+                    StateLayer { border-radius: parent.border-radius; hover: sta.has-hover && section != i; }
+                    Text { x: 20px; text: s; color: section == i ? Theme.on-secondary-container : Theme.on-surface; font-size: Theme.label-large; font-weight: 500; }
+                    sta := TouchArea { mouse-cursor: pointer; clicked => { section = i; } }
+                }
+                Rectangle { vertical-stretch: 1; }
+                MenuRow { text: "Sair da conta"; icon: Icons.logout; danger: true; clicked => { logout(); } }
+            }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            HorizontalLayout {
+                height: 64px;
+                padding-left: 24px;
+                padding-right: 16px;
+                spacing: 8px;
+                Text {
+                    text: section == 0 ? "Minha conta" : section == 1 ? "Aparência" : section == 2 ? "Notificações" : section == 3 ? "Privacidade" : section == 4 ? "Avançado" : "Sobre";
+                    font-size: Theme.title-large;
+                    color: Theme.on-surface;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                }
+                if root.width < 700px: IconButton { y: 12px; icon: Icons.menu; clicked => { section = mod(section + 1, 6); } }
+                IconButton { y: 12px; icon: Icons.close; tonal: true; hint: "Fechar (Esc)"; clicked => { close(); } }
+            }
+            ScrollView {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    padding-left: 24px;
+                    padding-right: 24px;
+                    padding-bottom: 32px;
+                    spacing: 12px;
+                    alignment: start;
+
+                    if section == 0: VerticalLayout {
+                        spacing: 16px;
+                        Rectangle {
+                            height: 120px;
+                            border-radius: Theme.shape-xl;
+                            background: Theme.primary-container;
+                            HorizontalLayout {
+                                padding: 20px;
+                                spacing: 16px;
+                                Avatar { url: me-avatar; name: "?"; size: 80px; y: 0; }
+                                VerticalLayout {
+                                    alignment: center;
+                                    Text { text: me-name; font-size: Theme.headline-small; font-weight: 700; color: Theme.on-primary-container; overflow: elide; }
+                                    Text { text: me-username; font-size: Theme.body-medium; color: Theme.on-primary-container; }
+                                }
+                            }
+                        }
+                        Rectangle {
+                            border-radius: Theme.shape-lg;
+                            background: Theme.surface-container;
+                            VerticalLayout {
+                                padding: 16px;
+                                spacing: 10px;
+                                Text { text: "E-MAIL"; font-size: Theme.label-small; font-weight: 700; color: Theme.on-surface-variant; }
+                                Text { text: me-email != "" ? me-email : "—"; font-size: Theme.body-medium; color: Theme.on-surface; }
+                                Text { text: "TELEFONE"; font-size: Theme.label-small; font-weight: 700; color: Theme.on-surface-variant; }
+                                Text { text: me-phone != "" ? me-phone : "—"; font-size: Theme.body-medium; color: Theme.on-surface; }
+                                Text { text: "AUTENTICAÇÃO EM DUAS ETAPAS"; font-size: Theme.label-small; font-weight: 700; color: Theme.on-surface-variant; }
+                                Text { text: me-mfa ? "Ativada" : "Desativada"; font-size: Theme.body-medium; color: me-mfa ? Theme.online : Theme.on-surface; }
+                                Text { text: "ID"; font-size: Theme.label-small; font-weight: 700; color: Theme.on-surface-variant; }
+                                Text { text: me-id; font-size: Theme.body-medium; color: Theme.on-surface; }
+                            }
+                        }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            alignment: start;
+                            MButton { text: "Editar perfil no navegador"; kind: 2; has-icon: true; icon: Icons.open; clicked => { open-url("https://discord.com/channels/@me"); } }
+                            MButton { text: "Sair"; kind: 4; has-icon: true; icon: Icons.logout; clicked => { logout(); } }
+                        }
+                    }
+
+                    if section == 1: VerticalLayout {
+                        spacing: 12px;
+                        Text { text: "Tema"; font-size: Theme.title-medium; color: Theme.on-surface; }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            alignment: start;
+                            Chip { text: "Sistema"; selected: theme-mode == 0; clicked => { theme-mode = 0; theme-changed(); } }
+                            Chip { text: "Escuro"; selected: theme-mode == 1; clicked => { theme-mode = 1; theme-changed(); } }
+                            Chip { text: "Claro"; selected: theme-mode == 2; clicked => { theme-mode = 2; theme-changed(); } }
+                            Chip { text: "AMOLED"; selected: theme-mode == 3; clicked => { theme-mode = 3; theme-changed(); } }
+                        }
+                        Text { text: "Cor dinâmica (Material You)"; font-size: Theme.title-medium; color: Theme.on-surface; }
+                        Text { text: "Toda a paleta do app é gerada a partir desta cor."; font-size: Theme.body-small; color: Theme.on-surface-variant; }
+                        FlexboxLayout {
+                            spacing: 10px;
+                            for c in seeds: Rectangle {
+                                width: 48px;
+                                height: 48px;
+                                border-radius: 24px;
+                                background: c;
+                                border-width: seed == c ? 3px : 0;
+                                border-color: Theme.on-surface;
+                                if seed == c: Icon { source: Icons.check; tint: white; }
+                                TouchArea { mouse-cursor: pointer; clicked => { seed = c; theme-changed(); } }
+                            }
+                        }
+                        Divider { }
+                        Text { text: "Mensagens"; font-size: Theme.title-medium; color: Theme.on-surface; }
+                        SwitchRow { label: "Modo compacto"; description: "Mostra mais mensagens na tela, sem avatares."; checked <=> root.compact; toggled => { settings-changed(); } }
+                        SwitchRow { label: "Mostrar embeds e prévias de links"; checked <=> root.show-embeds; toggled => { settings-changed(); } }
+                        SwitchRow { label: "Mostrar imagens e anexos"; description: "Desativar economiza memória e dados."; checked <=> root.show-images; toggled => { settings-changed(); } }
+                        Text { text: "Escala da fonte: " + round(scale * 100) + "%"; font-size: Theme.body-large; color: Theme.on-surface; }
+                        Slider { minimum: 0.8; maximum: 1.4; value <=> root.scale; released => { settings-changed(); } }
+                    }
+
+                    if section == 2: VerticalLayout {
+                        spacing: 4px;
+                        SwitchRow { label: "Notificações na área de trabalho"; description: "Menções, mensagens diretas e respostas quando a janela não está em foco."; checked <=> root.notifications; toggled => { settings-changed(); } }
+                        SwitchRow { label: "Notificar todas as mensagens diretas"; checked <=> root.notify-all-dms; toggled => { settings-changed(); } }
+                    }
+
+                    if section == 3: VerticalLayout {
+                        spacing: 4px;
+                        SwitchRow { label: "Enviar indicador de digitação"; description: "Outras pessoas veem quando você está digitando."; checked <=> root.send-typing; toggled => { settings-changed(); } }
+                    }
+
+                    if section == 4: VerticalLayout {
+                        spacing: 8px;
+                        SwitchRow { label: "Modo desenvolvedor"; description: "Mostra opções de copiar IDs em menus."; checked <=> root.dev-mode; toggled => { settings-changed(); } }
+                        HorizontalLayout {
+                            alignment: start;
+                            MButton { text: "Copiar meu token"; kind: 2; has-icon: true; icon: Icons.copy; clicked => { copy-token(); } }
+                        }
+                        Text { text: "Nunca compartilhe seu token: ele dá acesso total à sua conta."; font-size: Theme.body-small; color: Theme.error; wrap: word-wrap; }
+                    }
+
+                    if section == 5: VerticalLayout {
+                        spacing: 8px;
+                        Text { text: "Metrocord " + version; font-size: Theme.title-large; color: Theme.on-surface; }
+                        Text { text: "Cliente de Discord nativo em Rust + Slint, com Material 3."; font-size: Theme.body-medium; color: Theme.on-surface-variant; wrap: word-wrap; }
+                        Text { text: mem-usage; font-size: Theme.body-medium; color: Theme.on-surface-variant; }
+                        Text { text: "Ícones: Material Symbols (Apache 2.0). Interface: Slint."; font-size: Theme.body-small; color: Theme.on-surface-variant; wrap: word-wrap; }
+                        Text { text: "Metrocord não é afiliado ao Discord Inc."; font-size: Theme.body-small; color: Theme.on-surface-variant; wrap: word-wrap; }
+                    }
+                }
+            }
+        }
+    }
+    fs := FocusScope { key-pressed(e) => { if e.text == Key.Escape { close(); return accept; } return reject; } }
+}

@@ -1,0 +1,324 @@
+import { ListView } from "std-widgets.slint";
+import { Theme, Icons, Img } from "theme.slint";
+import { StateLayer, Icon, IconButton, Avatar, Badge, Divider } from "components.slint";
+import { GuildItem, ChannelItem } from "types.slint";
+
+component Pill inherits Rectangle {
+    in property <bool> selected;
+    in property <bool> hover;
+    in property <bool> unread;
+    x: 0;
+    width: 4px;
+    height: selected ? 40px : hover ? 20px : unread ? 8px : 0px;
+    visible: self.height > 0;
+    border-top-right-radius: 4px;
+    border-bottom-right-radius: 4px;
+    background: Theme.on-surface;
+    animate height { duration: 150ms; easing: ease-out; }
+}
+
+component GuildButton inherits Rectangle {
+    in property <GuildItem> g;
+    in property <bool> dev;
+    callback clicked();
+    callback action(string);
+    height: 56px;
+    background: g.in-folder ? g.folder-color.with-alpha(0.10) : transparent;
+    Pill { selected: g.selected; hover: ta.has-hover; unread: g.unread && !g.muted; y: (parent.height - self.height) / 2; }
+    icon := Rectangle {
+        width: 48px;
+        height: 48px;
+        border-radius: g.selected || ta.has-hover ? 16px : 24px;
+        animate border-radius { duration: 150ms; }
+        clip: true;
+        background: g.is-folder ? g.folder-color.with-alpha(0.35) : g.selected || ta.has-hover ? Theme.primary : Theme.surface-container-high;
+        opacity: g.muted && !g.selected ? 0.55 : 1;
+        if !g.is-folder && g.icon == "": Text {
+            text: g.initials;
+            color: g.selected || ta.has-hover ? Theme.on-primary : Theme.on-surface;
+            font-size: g.initials.character-count > 3 ? 11px : 15px;
+            font-weight: 600;
+        }
+        if !g.is-folder && g.icon != "": Image {
+            source: Img.get(g.icon, Img.epoch);
+            width: 48px;
+            height: 48px;
+            image-fit: cover;
+        }
+        if g.is-folder && g.folder-open: Icon { source: Icons.inbox; tint: g.folder-color; }
+        if g.is-folder && !g.folder-open: GridLayout {
+            padding: 6px;
+            spacing: 4px;
+            for url[i] in g.folder-icons: Rectangle {
+                row: i / 2;
+                col: mod(i, 2);
+                width: 16px;
+                height: 16px;
+                border-radius: 8px;
+                clip: true;
+                background: Theme.surface-container-highest;
+                Image { source: Img.get(url, Img.epoch); width: 16px; height: 16px; image-fit: cover; }
+            }
+        }
+    }
+    if g.mentions > 0: Badge {
+        x: icon.x + icon.width - self.width + 4px;
+        y: icon.y + icon.height - self.height + 2px;
+        count: g.mentions;
+    }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    ContextMenuArea {
+        Menu {
+            MenuItem { title: "Marcar como lido"; activated => { action("read"); } }
+            MenuItem { title: g.muted ? "Reativar notificações" : "Silenciar servidor"; activated => { action(g.muted ? "unmute" : "mute"); } }
+            MenuItem { title: "Alterar apelido"; activated => { action("nick"); } }
+            MenuSeparator {}
+            MenuItem { title: "Copiar ID"; activated => { action("copy-id"); } }
+            MenuItem { title: "Sair do servidor"; activated => { action("leave"); } }
+        }
+    }
+}
+
+export component GuildRail inherits Rectangle {
+    in property <[GuildItem]> guilds;
+    in property <bool> home-selected;
+    in property <int> home-badge;
+    callback select-home();
+    callback select-guild(string);
+    callback toggle-folder(string);
+    callback guild-action(string, string);
+    callback add-server();
+    width: 72px;
+    background: Theme.surface-container-lowest;
+    VerticalLayout {
+        padding-top: 8px;
+        padding-bottom: 8px;
+        spacing: 4px;
+        Rectangle {
+            height: 56px;
+            Pill { selected: home-selected; hover: hta.has-hover; y: (parent.height - self.height) / 2; }
+            Rectangle {
+                width: 48px;
+                height: 48px;
+                border-radius: home-selected || hta.has-hover ? 16px : 24px;
+                animate border-radius { duration: 150ms; }
+                background: home-selected || hta.has-hover ? Theme.primary : Theme.surface-container-high;
+                Icon { source: Icons.chat; tint: home-selected || hta.has-hover ? Theme.on-primary : Theme.on-surface; }
+            }
+            if home-badge > 0: Badge { x: 46px; y: 36px; count: home-badge; }
+            hta := TouchArea { mouse-cursor: pointer; clicked => { select-home(); } }
+        }
+        Rectangle { height: 8px; Divider { width: 32px; height: 2px; border-radius: 1px; } }
+        ListView {
+            vertical-stretch: 1;
+            for g in guilds: GuildButton {
+                g: g;
+                clicked => {
+                    if g.is-folder { toggle-folder(g.folder-id); } else { select-guild(g.id); }
+                }
+                action(a) => { guild-action(g.id, a); }
+            }
+        }
+        Rectangle {
+            height: 56px;
+            Rectangle {
+                width: 48px;
+                height: 48px;
+                border-radius: ata.has-hover ? 16px : 24px;
+                animate border-radius { duration: 150ms; }
+                background: ata.has-hover ? Theme.tertiary-container : Theme.surface-container-high;
+                Icon { source: Icons.add; tint: ata.has-hover ? Theme.on-tertiary-container : Theme.tertiary; }
+            }
+            ata := TouchArea { mouse-cursor: pointer; clicked => { add-server(); } }
+        }
+    }
+}
+
+component ChannelRow inherits Rectangle {
+    in property <ChannelItem> c;
+    callback clicked();
+    callback action(string);
+    property <bool> dm: c.kind == 7 || c.kind == 8;
+    height: c.kind == 2 ? 36px : c.kind == 9 ? 30px : dm ? 48px : (c.kind == 5 ? 32px : 36px);
+    if c.kind == 2: HorizontalLayout {
+        padding-left: 8px;
+        padding-top: 12px;
+        spacing: 2px;
+        Icon { source: c.collapsed ? Icons.arrow-right : Icons.arrow-down; width: 14px; height: 14px; y: 14px; }
+        Text {
+            text: c.name;
+            font-size: Theme.label-small;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            color: cta.has-hover ? Theme.on-surface : Theme.on-surface-variant;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+    if c.kind != 2 && c.kind != 9: Rectangle {
+        x: c.kind == 5 ? 28px : 8px;
+        width: parent.width - self.x - 8px;
+        height: parent.height - 2px;
+        border-radius: dm ? Theme.shape-md : Theme.shape-sm;
+        background: c.selected ? Theme.secondary-container : transparent;
+        StateLayer { border-radius: parent.border-radius; hover: cta.has-hover && !c.selected; pressed: cta.pressed; }
+        HorizontalLayout {
+            padding-left: 8px;
+            padding-right: 8px;
+            spacing: dm ? 12px : 6px;
+            if dm: Avatar {
+                y: (parent.height - self.height) / 2;
+                url: c.icon;
+                name: c.initials;
+                size: 32px;
+                status: c.kind == 7 ? c.status : -1;
+                ring: c.selected ? Theme.secondary-container : Theme.surface-container-low;
+            }
+            if !dm: Icon {
+                y: (parent.height - self.height) / 2;
+                width: 20px;
+                height: 20px;
+                source: c.kind == 1 ? Icons.volume : c.kind == 3 ? Icons.campaign : c.kind == 4 ? Icons.forum : c.kind == 5 ? Icons.chat : c.kind == 6 ? Icons.stage : c.kind == 10 ? Icons.read : c.locked ? Icons.lock : Icons.tag;
+                tint: c.selected ? Theme.on-secondary-container : Theme.on-surface-variant.with-alpha(c.muted ? 0.5 : 0.9);
+            }
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+                Text {
+                    text: c.name;
+                    overflow: elide;
+                    font-size: Theme.body-medium;
+                    font-weight: (c.unread && !c.muted) || c.selected ? 600 : 400;
+                    color: c.selected ? Theme.on-secondary-container : (c.unread && !c.muted) ? Theme.on-surface : Theme.on-surface-variant.with-alpha(c.muted ? 0.5 : 0.9);
+                }
+                if c.subtitle != "": Text {
+                    text: c.subtitle;
+                    overflow: elide;
+                    font-size: Theme.label-small;
+                    color: Theme.on-surface-variant.with-alpha(0.8);
+                }
+            }
+            if c.mentions > 0: Badge { y: (parent.height - self.height) / 2; count: c.mentions; }
+            if c.unread && c.mentions == 0 && !c.muted && !c.selected: Rectangle {
+                y: (parent.height - self.height) / 2;
+                width: 8px;
+                height: 8px;
+                border-radius: 4px;
+                background: Theme.primary;
+            }
+            if dm && cta.has-hover: IconButton {
+                y: (parent.height - self.height) / 2;
+                icon: Icons.close;
+                size: 24px;
+                icon-size: 16px;
+                clicked => { action("close"); }
+            }
+        }
+    }
+    if c.kind == 9: HorizontalLayout {
+        padding-left: 40px;
+        spacing: 8px;
+        Avatar { y: (parent.height - self.height) / 2; url: c.icon; name: c.initials; size: 22px; }
+        Text { text: c.name; color: Theme.on-surface-variant; font-size: Theme.body-small; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+        if c.subtitle != "": Text { text: c.subtitle; color: Theme.on-surface-variant; font-size: Theme.label-small; vertical-alignment: center; }
+    }
+    cta := TouchArea {
+        mouse-cursor: c.kind == 9 ? default : pointer;
+        clicked => { root.clicked(); }
+    }
+    if c.kind != 9 && c.kind != 2: ContextMenuArea {
+        Menu {
+            MenuItem { title: "Marcar como lido"; activated => { action("read"); } }
+            MenuItem { title: c.muted ? "Reativar notificações" : "Silenciar canal"; activated => { action(c.muted ? "unmute" : "mute"); } }
+            MenuItem { title: "Copiar link"; activated => { action("copy-link"); } }
+            MenuItem { title: "Copiar ID"; activated => { action("copy-id"); } }
+        }
+    }
+}
+
+export component ChannelList inherits Rectangle {
+    in property <[ChannelItem]> channels;
+    in property <string> title;
+    in property <string> subtitle;
+    in property <bool> is-home;
+    in property <bool> friends-selected;
+    in property <int> pending-friends;
+    callback select-channel(string);
+    callback toggle-category(string);
+    callback channel-action(string, string);
+    callback open-friends();
+    callback open-switcher();
+    background: Theme.surface-container-low;
+    VerticalLayout {
+        Rectangle {
+            height: 56px;
+            HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 12px;
+                if !is-home: VerticalLayout {
+                    alignment: center;
+                    Text { text: title; font-size: Theme.title-medium; font-weight: 600; color: Theme.on-surface; overflow: elide; }
+                    if subtitle != "": Text { text: subtitle; font-size: Theme.label-small; color: Theme.on-surface-variant; overflow: elide; }
+                }
+                if is-home: Rectangle {
+                    height: 36px;
+                    y: 10px;
+                    border-radius: 18px;
+                    background: Theme.surface-container-highest;
+                    HorizontalLayout {
+                        padding-left: 12px;
+                        spacing: 8px;
+                        Icon { source: Icons.search; width: 18px; height: 18px; y: 9px; }
+                        Text { text: "Encontrar conversa  (Ctrl+K)"; color: Theme.on-surface-variant; font-size: Theme.body-small; vertical-alignment: center; }
+                    }
+                    TouchArea { mouse-cursor: pointer; clicked => { open-switcher(); } }
+                }
+            }
+            Divider { y: parent.height - 1px; }
+        }
+        if is-home: Rectangle {
+            height: 52px;
+            Rectangle {
+                x: 8px;
+                y: 6px;
+                width: parent.width - 16px;
+                height: 40px;
+                border-radius: Theme.shape-md;
+                background: friends-selected ? Theme.secondary-container : transparent;
+                StateLayer { border-radius: parent.border-radius; hover: fta.has-hover && !friends-selected; }
+                HorizontalLayout {
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    spacing: 12px;
+                    Icon { source: Icons.group; y: 8px; tint: friends-selected ? Theme.on-secondary-container : Theme.on-surface-variant; }
+                    Text { text: "Amigos"; vertical-alignment: center; font-size: Theme.body-medium; font-weight: 600; color: friends-selected ? Theme.on-secondary-container : Theme.on-surface; horizontal-stretch: 1; }
+                    if pending-friends > 0: Badge { y: 12px; count: pending-friends; }
+                }
+                fta := TouchArea { mouse-cursor: pointer; clicked => { open-friends(); } }
+            }
+        }
+        if is-home: Text {
+            x: 16px;
+            text: "MENSAGENS DIRETAS";
+            font-size: Theme.label-small;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            color: Theme.on-surface-variant;
+            height: 24px;
+            vertical-alignment: center;
+        }
+        ListView {
+            vertical-stretch: 1;
+            for c in channels: ChannelRow {
+                c: c;
+                clicked => {
+                    if c.kind == 2 { toggle-category(c.id); } else if c.kind != 9 { select-channel(c.id); }
+                }
+                action(a) => { channel-action(c.id, a); }
+            }
+        }
+    }
+}

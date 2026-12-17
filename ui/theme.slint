@@ -1,0 +1,128 @@
+// Tokens do Material 3. As cores são geradas em Rust (material-colors) a partir da cor-semente.
+
+export global Theme {
+    in-out property <bool> dark: true;
+    in-out property <color> primary: #D0BCFF;
+    in-out property <color> on-primary: #381E72;
+    in-out property <color> primary-container: #4F378B;
+    in-out property <color> on-primary-container: #EADDFF;
+    in-out property <color> secondary: #CCC2DC;
+    in-out property <color> on-secondary: #332D41;
+    in-out property <color> secondary-container: #4A4458;
+    in-out property <color> on-secondary-container: #E8DEF8;
+    in-out property <color> tertiary: #EFB8C8;
+    in-out property <color> tertiary-container: #633B48;
+    in-out property <color> on-tertiary-container: #FFD8E4;
+    in-out property <color> error: #F2B8B5;
+    in-out property <color> on-error: #601410;
+    in-out property <color> error-container: #8C1D18;
+    in-out property <color> on-error-container: #F9DEDC;
+    in-out property <color> surface: #141218;
+    in-out property <color> on-surface: #E6E0E9;
+    in-out property <color> on-surface-variant: #CAC4D0;
+    in-out property <color> surface-container-lowest: #0F0D13;
+    in-out property <color> surface-container-low: #1D1B20;
+    in-out property <color> surface-container: #211F26;
+    in-out property <color> surface-container-high: #2B2930;
+    in-out property <color> surface-container-highest: #36343B;
+    in-out property <color> outline: #938F99;
+    in-out property <color> outline-variant: #49454F;
+    in-out property <color> inverse-surface: #E6E0E9;
+    in-out property <color> inverse-on-surface: #322F35;
+    in-out property <color> inverse-primary: #6750A4;
+
+    in-out property <bool> compact: false;
+    in-out property <bool> show-embeds: true;
+    in-out property <bool> show-images: true;
+    in-out property <bool> dev-mode: false;
+    in-out property <float> scale: 1.0;
+
+    // Cores de status (iguais às do Discord para reconhecimento imediato)
+    out property <color> online: #23a55a;
+    out property <color> idle: #f0b232;
+    out property <color> dnd: #f23f43;
+    out property <color> offline: #80848e;
+
+    // Tipografia (escala M3)
+    out property <length> body-large: 16px * scale;
+    out property <length> body-medium: 14.5px * scale;
+    out property <length> body-small: 12px * scale;
+    out property <length> label-large: 14px * scale;
+    out property <length> label-medium: 12px * scale;
+    out property <length> label-small: 11px * scale;
+    out property <length> title-large: 22px * scale;
+    out property <length> title-medium: 16px * scale;
+    out property <length> title-small: 14px * scale;
+    out property <length> headline-small: 24px * scale;
+
+    // Formas
+    out property <length> shape-xs: 4px;
+    out property <length> shape-sm: 8px;
+    out property <length> shape-md: 12px;
+    out property <length> shape-lg: 16px;
+    out property <length> shape-xl: 28px;
+
+    public pure function status-color(s: int) -> color {
+        if s == 1 { return online; }
+        if s == 2 { return idle; }
+        if s == 3 { return dnd; }
+        return offline;
+    }
+}
+
+// Cache de imagens: Rust devolve a imagem (ou vazio e dispara o download).
+// `epoch` muda quando chegam imagens novas, reavaliando os bindings visíveis.
+export global Img {
+    in-out property <int> epoch: 0;
+    pure callback get(string, int) -> image;
+}
+
+export global Icons {
+    out property <image> send: @image-url("icons/send.svg");
+    out property <image> add-circle: @image-url("icons/add_circle.svg");
+    out property <image> mood: @image-url("icons/mood.svg");
+    out property <image> reply: @image-url("icons/reply.svg");
+    out property <image> edit: @image-url("icons/edit.svg");
+    out property <image> delete: @image-url("icons/delete.svg");
+    out property <image> pin: @image-url("icons/push_pin.svg");
+    out property <image> search: @image-url("icons/search.svg");
+    out property <image> group: @image-url("icons/group.svg");
+    out property <image> settings: @image-url("icons/settings.svg");
+    out property <image> close: @image-url("icons/close.svg");
+    out property <image> tag: @image-url("icons/tag.svg");
+    out property <image> volume: @image-url("icons/volume_up.svg");
+    out property <image> campaign: @image-url("icons/campaign.svg");
+    out property <image> forum: @image-url("icons/forum.svg");
+    out property <image> chat: @image-url("icons/chat_bubble.svg");
+    out property <image> lock: @image-url("icons/lock.svg");
+    out property <image> logout: @image-url("icons/logout.svg");
+    out property <image> person-add: @image-url("icons/person_add.svg");
+    out property <image> check: @image-url("icons/check.svg");
+    out property <image> more: @image-url("icons/more_vert.svg");
+    out property <image> copy: @image-url("icons/content_copy.svg");
+    out property <image> bell-off: @image-url("icons/notifications_off.svg");
+    out property <image> bell: @image-url("icons/notifications.svg");
+    out property <image> arrow-down: @image-url("icons/keyboard_arrow_down.svg");
+    out property <image> arrow-right: @image-url("icons/keyboard_arrow_right.svg");
+    out property <image> home: @image-url("icons/home.svg");
+    out property <image> attach: @image-url("icons/attach_file.svg");
+    out property <image> back: @image-url("icons/arrow_back.svg");
+    out property <image> menu: @image-url("icons/menu.svg");
+    out property <image> picture: @image-url("icons/image.svg");
+    out property <image> open: @image-url("icons/open_in_new.svg");
+    out property <image> mic: @image-url("icons/mic.svg");
+    out property <image> headphones: @image-url("icons/headphones.svg");
+    out property <image> block: @image-url("icons/block.svg");
+    out property <image> person: @image-url("icons/person.svg");
+    out property <image> palette: @image-url("icons/palette.svg");
+    out property <image> eye: @image-url("icons/visibility.svg");
+    out property <image> poll: @image-url("icons/how_to_vote.svg");
+    out property <image> at: @image-url("icons/alternate_email.svg");
+    out property <image> inbox: @image-url("icons/inventory_2.svg");
+    out property <image> explore: @image-url("icons/explore.svg");
+    out property <image> add: @image-url("icons/add.svg");
+    out property <image> read: @image-url("icons/mark_chat_read.svg");
+    out property <image> link: @image-url("icons/link.svg");
+    out property <image> schedule: @image-url("icons/schedule.svg");
+    out property <image> stage: @image-url("icons/stadium.svg");
+}

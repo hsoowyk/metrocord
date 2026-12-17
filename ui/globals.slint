@@ -1,0 +1,20 @@
+// Ações disparadas de qualquer lugar da UI e tratadas em Rust.
+export global Actions {
+    callback open-url(string);
+    callback reply(string);
+    callback edit(string);
+    callback delete(string);
+    callback pin(string, bool);
+    callback copy-text(string);
+    callback copy(string);
+    callback copy-link(string);
+    callback react(string, string);
+    callback pick-emoji(string);
+    callback open-profile(string);
+    callback open-image(string, string, int, int);
+    callback jump(string, string);
+    callback poll-vote(string, int);
+    callback retry(string);
+    callback open-thread(string);
+    callback mark-unread(string);
+}

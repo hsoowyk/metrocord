@@ -1,0 +1,352 @@
+import { ListView, ScrollView } from "std-widgets.slint";
+import { Theme, Icons, Img } from "theme.slint";
+import { Actions } from "globals.slint";
+import { StateLayer, Icon, IconButton, Avatar, Divider, Badge, MButton } from "components.slint";
+import { MessageItem, MemberItem, SuggestionItem } from "types.slint";
+import { MessageView } from "message.slint";
+
+export component Composer inherits Rectangle {
+    in-out property <string> text <=> input.text;
+    in property <string> placeholder;
+    in property <bool> enabled: true;
+    in property <string> reply-name;
+    in property <bool> reply-ping: true;
+    in property <bool> editing;
+    in property <[string]> files;
+    in property <[SuggestionItem]> suggestions;
+    in-out property <int> suggestion-index: 0;
+    in property <string> typing;
+    in property <string> slowmode;
+    callback send();
+    callback edited(string);
+    callback cancel();
+    callback toggle-ping();
+    callback attach();
+    callback remove-file(int);
+    callback emoji();
+    callback up-pressed() -> bool;
+    callback accept-suggestion(int);
+    callback paste-image() -> bool;
+    public function focus-input() { input.focus(); }
+    public function set-cursor-end() { input.set-selection-offsets(input.text.character-count * 4, input.text.character-count * 4); }
+
+    VerticalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        padding-bottom: 4px;
+        spacing: 0px;
+
+        if suggestions.length > 0: Rectangle {
+            height: min(suggestions.length, 8) * 40px + 8px;
+            border-radius: Theme.shape-md;
+            background: Theme.surface-container-high;
+            drop-shadow-blur: 8px;
+            drop-shadow-color: #00000040;
+            VerticalLayout {
+                padding: 4px;
+                for s[i] in suggestions: Rectangle {
+                    height: 40px;
+                    visible: i < 8;
+                    border-radius: Theme.shape-sm;
+                    background: i == suggestion-index ? Theme.secondary-container : transparent;
+                    StateLayer { border-radius: parent.border-radius; hover: sta.has-hover; }
+                    HorizontalLayout {
+                        padding-left: 10px;
+                        padding-right: 10px;
+                        spacing: 10px;
+                        if s.img != "": Avatar { url: s.img; size: 24px; name: ""; y: 8px; radius: s.glyph == "e" ? 2px : 12px; }
+                        if s.img == "" && s.glyph != "": Text { text: s.glyph; font-size: 18px; vertical-alignment: center; width: 24px; horizontal-alignment: center; }
+                        Text { text: s.label; color: Theme.on-surface; font-size: Theme.body-medium; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+                        Text { text: s.detail; color: Theme.on-surface-variant; font-size: Theme.label-medium; vertical-alignment: center; }
+                    }
+                    sta := TouchArea { mouse-cursor: pointer; clicked => { accept-suggestion(i); } }
+                }
+            }
+        }
+
+        if reply-name != "" || editing: Rectangle {
+            height: 36px;
+            border-top-left-radius: Theme.shape-lg;
+            border-top-right-radius: Theme.shape-lg;
+            background: Theme.surface-container-high;
+            HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 6px;
+                spacing: 8px;
+                Text {
+                    text: editing ? "Editando mensagem — Esc para cancelar, Enter para salvar" : "Respondendo a " + reply-name;
+                    color: Theme.on-surface-variant;
+                    font-size: Theme.label-medium;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                    overflow: elide;
+                }
+                if !editing: Rectangle {
+                    width: pt.preferred-width + 16px;
+                    TouchArea { mouse-cursor: pointer; clicked => { toggle-ping(); } }
+                    pt := Text {
+                        text: reply-ping ? "@ ATIVADO" : "@ DESATIVADO";
+                        color: reply-ping ? Theme.primary : Theme.on-surface-variant;
+                        font-size: Theme.label-small;
+                        font-weight: 700;
+                    }
+                }
+                IconButton { y: 4px; icon: Icons.close; size: 28px; icon-size: 18px; clicked => { cancel(); } }
+            }
+        }
+
+        if files.length > 0: Rectangle {
+            height: 52px;
+            background: Theme.surface-container-high;
+            border-top-left-radius: reply-name == "" && !editing ? Theme.shape-lg : 0;
+            border-top-right-radius: self.border-top-left-radius;
+            HorizontalLayout {
+                padding: 8px;
+                spacing: 8px;
+                alignment: start;
+                for f[i] in files: Rectangle {
+                    border-radius: Theme.shape-sm;
+                    background: Theme.surface-container-highest;
+                    width: min(220px, ft.preferred-width + 48px);
+                    HorizontalLayout {
+                        padding-left: 10px;
+                        spacing: 4px;
+                        Icon { source: Icons.attach; width: 16px; height: 16px; y: 10px; }
+                        ft := Text { text: f; color: Theme.on-surface; font-size: Theme.label-medium; vertical-alignment: center; overflow: elide; }
+                        IconButton { y: 4px; icon: Icons.close; size: 28px; icon-size: 14px; clicked => { remove-file(i); } }
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            min-height: 52px;
+            border-radius: Theme.shape-xl;
+            border-top-left-radius: reply-name != "" || editing || files.length > 0 ? 0 : Theme.shape-xl;
+            border-top-right-radius: self.border-top-left-radius;
+            background: Theme.surface-container-high;
+            opacity: enabled ? 1 : 0.6;
+            HorizontalLayout {
+                padding-left: 6px;
+                padding-right: 6px;
+                spacing: 2px;
+                alignment: stretch;
+                VerticalLayout {
+                    alignment: end;
+                    padding-bottom: 6px;
+                    IconButton { icon: Icons.add-circle; enabled: root.enabled; hint: "Anexar arquivo"; clicked => { attach(); } }
+                }
+                Rectangle {
+                    horizontal-stretch: 1;
+                    min-height: 52px;
+                    if input.text == "": Text {
+                        x: 6px;
+                        text: placeholder;
+                        color: Theme.on-surface-variant.with-alpha(0.7);
+                        font-size: Theme.body-medium;
+                        vertical-alignment: center;
+                        height: parent.height;
+                        overflow: elide;
+                        width: parent.width - 12px;
+                    }
+                    fs := FocusScope {
+                        capture-key-pressed(e) => {
+                            if suggestions.length > 0 {
+                                if e.text == Key.UpArrow { suggestion-index = max(0, suggestion-index - 1); return accept; }
+                                if e.text == Key.DownArrow { suggestion-index = min(min(suggestions.length, 8) - 1, suggestion-index + 1); return accept; }
+                                if e.text == Key.Tab || (e.text == Key.Return && !e.modifiers.shift) { accept-suggestion(suggestion-index); return accept; }
+                                if e.text == Key.Escape { cancel(); return accept; }
+                            }
+                            if e.text == Key.Return && !e.modifiers.shift { send(); return accept; }
+                            if e.text == Key.Escape { cancel(); return accept; }
+                            if e.text == Key.UpArrow && input.text == "" { if up-pressed() { return accept; } }
+                            if e.text == "v" && e.modifiers.control { if paste-image() { return accept; } }
+                            return reject;
+                        }
+                        input := TextInput {
+                            x: 6px;
+                            y: 0;
+                            width: parent.width - 12px;
+                            height: max(52px, self.preferred-height + 30px);
+                            vertical-alignment: center;
+                            wrap: word-wrap;
+                            single-line: false;
+                            enabled: root.enabled;
+                            font-size: Theme.body-medium;
+                            color: Theme.on-surface;
+                            selection-background-color: Theme.primary.with-alpha(0.4);
+                            edited => { root.edited(self.text); }
+                        }
+                    }
+                }
+                VerticalLayout {
+                    alignment: end;
+                    padding-bottom: 6px;
+                    IconButton { icon: Icons.mood; enabled: root.enabled; hint: "Emoji"; clicked => { emoji(); } }
+                }
+                VerticalLayout {
+                    alignment: end;
+                    padding-bottom: 6px;
+                    IconButton {
+                        icon: editing ? Icons.check : Icons.send;
+                        tonal: input.text != "" || files.length > 0;
+                        enabled: root.enabled;
+                        hint: "Enviar";
+                        clicked => { send(); }
+                    }
+                }
+            }
+        }
+        HorizontalLayout {
+            height: 22px;
+            padding-left: 12px;
+            spacing: 8px;
+            Text {
+                text: typing;
+                font-size: Theme.label-small;
+                font-weight: 600;
+                color: Theme.on-surface-variant;
+                vertical-alignment: center;
+                overflow: elide;
+                horizontal-stretch: 1;
+            }
+            if slowmode != "": Text { text: slowmode; font-size: Theme.label-small; color: Theme.on-surface-variant; vertical-alignment: center; }
+        }
+    }
+}
+
+export component MessageList inherits Rectangle {
+    in property <[MessageItem]> messages;
+    in property <bool> can-manage;
+    in property <bool> loading;
+    in property <bool> has-more;
+    in property <string> welcome-title;
+    in property <string> welcome-text;
+    out property <bool> at-bottom: lv.content-y <= lv.visible-height - lv.content-height + 60px;
+    out property <length> content-height: lv.content-height;
+    in-out property <length> content-y <=> lv.content-y;
+    callback load-older();
+    callback scrolled();
+    // "gruda" no fim enquanto o usuário não rolar para cima
+    in-out property <bool> stick: true;
+    property <length> ch: lv.content-height;
+    property <length> vh: lv.visible-height;
+    changed ch => { if stick { lv.content-y = min(0px, lv.visible-height - lv.content-height); } }
+    changed vh => { if stick { lv.content-y = min(0px, lv.visible-height - lv.content-height); } }
+
+    public function scroll-bottom() {
+        stick = true;
+        lv.content-y = min(0px, lv.visible-height - lv.content-height);
+    }
+    public function scroll-to-row(row: int) {
+        stick = false;
+        lv.ensure-row-visible(row, ScrollBehavior.instant);
+    }
+
+    lv := ListView {
+        width: parent.width;
+        height: parent.height;
+        scrolled => {
+            root.stick = root.at-bottom;
+            root.scrolled();
+            if self.content-y > -300px && has-more && !loading { load-older(); }
+        }
+        for m in messages: MessageView { m: m; can-manage: can-manage; }
+    }
+    if messages.length == 0 && !loading: VerticalLayout {
+        alignment: end;
+        padding: 24px;
+        spacing: 6px;
+        Rectangle {
+            width: 68px;
+            height: 68px;
+            x: 0;
+            border-radius: 34px;
+            background: Theme.secondary-container;
+            Icon { source: Icons.tag; width: 40px; height: 40px; tint: Theme.on-secondary-container; }
+        }
+        Text { text: welcome-title; font-size: Theme.headline-small; font-weight: 700; color: Theme.on-surface; wrap: word-wrap; }
+        Text { text: welcome-text; font-size: Theme.body-medium; color: Theme.on-surface-variant; wrap: word-wrap; }
+    }
+    if loading: Rectangle {
+        y: 8px;
+        height: 32px;
+        width: lt.preferred-width + 32px;
+        border-radius: 16px;
+        background: Theme.secondary-container;
+        lt := Text { text: "Carregando mensagens…"; color: Theme.on-secondary-container; font-size: Theme.label-medium; }
+    }
+    if !at-bottom && messages.length > 0: Rectangle {
+        x: parent.width - self.width - 16px;
+        y: parent.height - self.height - 12px;
+        width: 44px;
+        height: 44px;
+        border-radius: Theme.shape-lg;
+        background: Theme.primary-container;
+        drop-shadow-blur: 8px;
+        drop-shadow-color: #00000050;
+        Icon { source: Icons.arrow-down; tint: Theme.on-primary-container; }
+        TouchArea { mouse-cursor: pointer; clicked => { root.scroll-bottom(); } }
+    }
+}
+
+component MemberRow inherits Rectangle {
+    in property <MemberItem> m;
+    height: m.is-header ? 40px : 44px;
+    if m.is-header: Text {
+        x: 16px;
+        y: 18px;
+        text: m.name;
+        font-size: Theme.label-small;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        color: Theme.on-surface-variant;
+    }
+    if !m.is-header: Rectangle {
+        x: 8px;
+        width: parent.width - 16px;
+        border-radius: Theme.shape-md;
+        opacity: m.status == 0 ? 0.45 : 1;
+        StateLayer { border-radius: parent.border-radius; hover: ta.has-hover; pressed: ta.pressed; }
+        HorizontalLayout {
+            padding-left: 8px;
+            padding-right: 8px;
+            spacing: 12px;
+            Avatar { y: 6px; url: m.avatar; name: "?"; size: 32px; status: m.status; ring: Theme.surface-container-low; }
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+                HorizontalLayout {
+                    spacing: 6px;
+                    Text { text: m.name; color: m.has-color ? m.color : Theme.on-surface; font-size: Theme.body-medium; font-weight: 500; overflow: elide; }
+                    if m.bot: Rectangle {
+                        height: 15px; width: bt.preferred-width + 8px; border-radius: 4px; background: Theme.primary; y: 2px;
+                        bt := Text { text: "APP"; font-size: 9px; font-weight: 800; color: Theme.on-primary; }
+                    }
+                    if m.owner: Text { text: "👑"; font-size: 12px; vertical-alignment: center; }
+                }
+                if m.activity != "": Text { text: m.activity; color: Theme.on-surface-variant; font-size: Theme.label-small; overflow: elide; }
+            }
+        }
+        ta := TouchArea { mouse-cursor: pointer; clicked => { Actions.open-profile(m.id); } }
+    }
+}
+
+export component MemberList inherits Rectangle {
+    in property <[MemberItem]> members;
+    in property <string> title;
+    callback scrolled-to(int, int);
+    width: 248px;
+    background: Theme.surface-container-low;
+    VerticalLayout {
+        if title != "": Text { x: 16px; height: 36px; vertical-alignment: center; text: title; font-size: Theme.label-medium; color: Theme.on-surface-variant; }
+        lv := ListView {
+            vertical-stretch: 1;
+            scrolled => {
+                // pede mais faixas da lista preguiçosa conforme rola
+                root.scrolled-to(floor(-self.content-y / 44px), floor((-self.content-y + self.visible-height) / 44px));
+            }
+            for m in members: MemberRow { m: m; }
+        }
+    }
+}

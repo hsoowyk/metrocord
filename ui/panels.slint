@@ -1,0 +1,419 @@
+import { ListView, ScrollView } from "std-widgets.slint";
+import { Theme, Icons, Img } from "theme.slint";
+import { Actions } from "globals.slint";
+import { StateLayer, Icon, IconButton, Avatar, Divider, Badge, MButton, Chip, Card, Scrim, TextField, SearchField, SwitchRow, MenuRow } from "components.slint";
+import { MessageItem, FriendItem, EmojiItem, ProfileData, SwitchItem } from "types.slint";
+import { MessageView } from "message.slint";
+
+// Painel lateral direito (fixadas / busca)
+export component SidePanel inherits Rectangle {
+    in property <string> title;
+    in property <[MessageItem]> items;
+    in property <bool> searchable;
+    in property <string> status;
+    in property <bool> more;
+    callback close();
+    callback search(string);
+    callback load-more();
+    width: 380px;
+    background: Theme.surface-container-low;
+    border-width: 0;
+    Rectangle { x: 0; width: 1px; background: Theme.outline-variant; }
+    VerticalLayout {
+        HorizontalLayout {
+            height: 56px;
+            padding-left: 16px;
+            padding-right: 8px;
+            Text { text: title; font-size: Theme.title-medium; font-weight: 600; color: Theme.on-surface; vertical-alignment: center; horizontal-stretch: 1; }
+            IconButton { y: 8px; icon: Icons.close; clicked => { close(); } }
+        }
+        if searchable: HorizontalLayout {
+            padding-left: 12px;
+            padding-right: 12px;
+            padding-bottom: 8px;
+            sf := SearchField { placeholder: "Buscar mensagens"; accepted => { search(self.text); } }
+        }
+        if status != "": Text { x: 16px; height: 28px; text: status; font-size: Theme.label-medium; color: Theme.on-surface-variant; vertical-alignment: center; }
+        ListView {
+            vertical-stretch: 1;
+            for m in items: Rectangle {
+                height: mv.preferred-height + 8px;
+                mv := MessageView {
+                    y: 4px;
+                    height: self.preferred-height;
+                    m: m;
+                    preview: true;
+                }
+                TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { Actions.jump(m.id, m.channel-id); }
+                }
+            }
+        }
+        if more: HorizontalLayout {
+            padding: 8px;
+            alignment: center;
+            MButton { text: "Mais resultados"; kind: 1; clicked => { load-more(); } }
+        }
+    }
+}
+
+export component FriendsView inherits Rectangle {
+    in property <[FriendItem]> friends;
+    in-out property <int> tab: 0; // 0 online, 1 todos, 2 pendentes, 3 bloqueados, 4 adicionar
+    in property <int> pending-count;
+    callback tab-changed(int);
+    callback message(string);
+    callback accept(string);
+    callback remove(string);
+    callback add-friend(string);
+    callback menu();
+    background: Theme.surface;
+    VerticalLayout {
+        Rectangle {
+            height: 56px;
+            HorizontalLayout {
+                padding-left: 8px;
+                padding-right: 16px;
+                spacing: 8px;
+                IconButton { y: 8px; icon: Icons.menu; visible: root.width < 760px; width: root.width < 760px ? 40px : 0; clicked => { menu(); } }
+                Icon { source: Icons.group; y: 16px; }
+                Text { text: "Amigos"; font-size: Theme.title-medium; font-weight: 600; color: Theme.on-surface; vertical-alignment: center; }
+                Rectangle { width: 8px; }
+                HorizontalLayout {
+                    spacing: 6px;
+                    alignment: start;
+                    y: 12px;
+                    height: 32px;
+                    Chip { text: "Online"; selected: tab == 0; clicked => { tab = 0; tab-changed(0); } }
+                    Chip { text: "Todos"; selected: tab == 1; clicked => { tab = 1; tab-changed(1); } }
+                    Chip { text: pending-count > 0 ? "Pendentes (" + pending-count + ")" : "Pendentes"; selected: tab == 2; clicked => { tab = 2; tab-changed(2); } }
+                    Chip { text: "Bloqueados"; selected: tab == 3; clicked => { tab = 3; tab-changed(3); } }
+                    Chip { text: "Adicionar"; selected: tab == 4; has-icon: true; icon: Icons.person-add; clicked => { tab = 4; tab-changed(4); } }
+                }
+            }
+            Divider { y: parent.height - 1px; }
+        }
+        if tab == 4: VerticalLayout {
+            padding: 24px;
+            spacing: 12px;
+            alignment: start;
+            Text { text: "Adicionar amigo"; font-size: Theme.title-large; color: Theme.on-surface; }
+            Text { text: "Você pode adicionar amigos pelo nome de usuário do Discord."; font-size: Theme.body-medium; color: Theme.on-surface-variant; }
+            HorizontalLayout {
+                spacing: 12px;
+                uf := TextField { label: "Nome de usuário"; horizontal-stretch: 1; accepted => { add-friend(self.text); } }
+                MButton { y: 8px; text: "Enviar pedido"; enabled: uf.text != ""; clicked => { add-friend(uf.text); uf.clear(); } }
+            }
+        }
+        if tab != 4: Text {
+            x: 24px;
+            height: 40px;
+            vertical-alignment: center;
+            text: (tab == 0 ? "ONLINE" : tab == 1 ? "TODOS OS AMIGOS" : tab == 2 ? "PENDENTES" : "BLOQUEADOS") + " — " + friends.length;
+            font-size: Theme.label-small;
+            font-weight: 700;
+            color: Theme.on-surface-variant;
+        }
+        if tab != 4: ListView {
+            vertical-stretch: 1;
+            for f in friends: Rectangle {
+                height: 62px;
+                Rectangle {
+                    x: 12px;
+                    width: parent.width - 24px;
+                    border-radius: Theme.shape-md;
+                    StateLayer { border-radius: parent.border-radius; hover: fta.has-hover; }
+                    fta := TouchArea { mouse-cursor: pointer; clicked => { if f.kind == 1 { message(f.id); } else { Actions.open-profile(f.id); } } }
+                    HorizontalLayout {
+                        padding-left: 12px;
+                        padding-right: 12px;
+                        spacing: 12px;
+                        Avatar { y: 11px; url: f.avatar; name: "?"; size: 40px; status: f.kind == 1 ? f.status : -1; }
+                        VerticalLayout {
+                            alignment: center;
+                            horizontal-stretch: 1;
+                            HorizontalLayout {
+                                spacing: 6px;
+                                Text { text: f.name; font-size: Theme.body-medium; font-weight: 600; color: Theme.on-surface; overflow: elide; }
+                                Text { text: f.username; font-size: Theme.body-small; color: Theme.on-surface-variant; overflow: elide; vertical-alignment: center; }
+                            }
+                            Text {
+                                text: f.kind == 3 ? "Pedido de amizade recebido" : f.kind == 4 ? "Pedido de amizade enviado" : f.kind == 2 ? "Bloqueado" : f.activity != "" ? f.activity : (f.status == 1 ? "Online" : f.status == 2 ? "Ausente" : f.status == 3 ? "Não perturbe" : "Offline");
+                                font-size: Theme.label-medium;
+                                color: Theme.on-surface-variant;
+                                overflow: elide;
+                            }
+                        }
+                        if f.kind == 1: IconButton { y: 11px; icon: Icons.chat; tonal: true; hint: "Mensagem"; clicked => { message(f.id); } }
+                        if f.kind == 3: IconButton { y: 11px; icon: Icons.check; tonal: true; hint: "Aceitar"; clicked => { accept(f.id); } }
+                        IconButton { y: 11px; icon: Icons.close; hint: "Remover"; clicked => { remove(f.id); } }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component EmojiPicker inherits Card {
+    in property <[EmojiItem]> emojis;
+    in-out property <string> query <=> sf.text;
+    callback search(string);
+    callback pick(string);
+    callback close();
+    width: 360px;
+    height: 400px;
+    border-radius: Theme.shape-lg;
+    VerticalLayout {
+        padding: 10px;
+        spacing: 8px;
+        HorizontalLayout {
+            spacing: 4px;
+            sf := SearchField {
+                placeholder: "Buscar emoji";
+                edited => { search(self.text); }
+                accepted => { if emojis.length > 0 { pick(emojis[0].key); } }
+                key(e) => { if e.text == Key.Escape { close(); return accept; } return reject; }
+            }
+            IconButton { icon: Icons.close; size: 36px; icon-size: 20px; clicked => { close(); } }
+        }
+        ScrollView {
+            vertical-stretch: 1;
+            FlexboxLayout {
+                width: 340px;
+                spacing: 2px;
+                for e in emojis: Rectangle {
+                    width: 40px;
+                    height: 40px;
+                    border-radius: Theme.shape-sm;
+                    StateLayer { border-radius: parent.border-radius; hover: eta.has-hover; }
+                    if e.img != "": Image { source: Img.get(e.img, Img.epoch); width: 28px; height: 28px; image-fit: contain; }
+                    if e.img == "": Text { text: e.glyph; font-size: 24px; }
+                    eta := TouchArea { mouse-cursor: pointer; clicked => { pick(e.key); } }
+                }
+            }
+        }
+    }
+    init => { sf.focus-input(); }
+}
+
+export component ProfileCard inherits Card {
+    in property <ProfileData> p;
+    callback message();
+    callback add-friend();
+    callback close();
+    width: 340px;
+    height: min(560px, layout.preferred-height);
+    clip: true;
+    layout := VerticalLayout {
+        Rectangle { height: 96px; background: p.banner-color; }
+        Rectangle {
+            height: 52px;
+            Avatar {
+                x: 16px;
+                y: -44px;
+                url: p.avatar;
+                name: "?";
+                size: 88px;
+                status: p.status;
+                ring: Theme.surface-container-high;
+            }
+            HorizontalLayout {
+                alignment: end;
+                padding: 8px;
+                spacing: 4px;
+                IconButton { icon: Icons.copy; size: 36px; icon-size: 18px; hint: "Copiar ID"; clicked => { Actions.copy(p.id); } }
+                IconButton { icon: Icons.close; size: 36px; icon-size: 18px; clicked => { close(); } }
+            }
+        }
+        VerticalLayout {
+            padding: 16px;
+            padding-top: 0;
+            spacing: 6px;
+            HorizontalLayout {
+                spacing: 8px;
+                Text { text: p.name; font-size: Theme.title-large; font-weight: 700; color: Theme.on-surface; overflow: elide; }
+                if p.bot: Rectangle {
+                    y: 6px; height: 16px; width: bt.preferred-width + 10px; border-radius: 4px; background: Theme.primary;
+                    bt := Text { text: "APP"; font-size: 9.5px; font-weight: 800; color: Theme.on-primary; }
+                }
+            }
+            Text { text: p.username + (p.pronouns != "" ? " • " + p.pronouns : ""); font-size: Theme.body-medium; color: Theme.on-surface-variant; }
+            if p.activity != "": Text { text: p.activity; font-size: Theme.body-small; color: Theme.on-surface; wrap: word-wrap; }
+            if p.loading: Text { text: "Carregando perfil…"; color: Theme.on-surface-variant; font-size: Theme.body-small; }
+            Rectangle {
+                border-radius: Theme.shape-md;
+                background: Theme.surface-container;
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 8px;
+                    if p.has-bio: VerticalLayout {
+                        spacing: 2px;
+                        Text { text: "SOBRE MIM"; font-size: Theme.label-small; font-weight: 700; color: Theme.on-surface-variant; }
+                        StyledText { text: p.bio; default-color: Theme.on-surface; link-color: Theme.primary; default-font-size: Theme.body-small + 1px; link-clicked(l) => { Actions.open-url(l); } }
+                    }
+                    if p.since != "": VerticalLayout {
+                        Text { text: "MEMBRO DO DISCORD DESDE"; font-size: Theme.label-small; font-weight: 700; color: Theme.on-surface-variant; }
+                        Text { text: p.since + (p.member-since != "" ? "   •   no servidor desde " + p.member-since : ""); font-size: Theme.body-small; color: Theme.on-surface; wrap: word-wrap; }
+                    }
+                    if p.roles.length > 0: VerticalLayout {
+                        spacing: 4px;
+                        Text { text: "CARGOS"; font-size: Theme.label-small; font-weight: 700; color: Theme.on-surface-variant; }
+                        FlexboxLayout {
+                            spacing: 4px;
+                            for r in p.roles: Rectangle {
+                                height: 24px;
+                                width: rt.preferred-width + 26px;
+                                border-radius: Theme.shape-xs;
+                                background: Theme.surface-container-highest;
+                                Rectangle { x: 6px; width: 10px; height: 10px; border-radius: 5px; background: r.color; }
+                                rt := Text { x: 20px; text: r.name; font-size: Theme.label-small; color: Theme.on-surface; }
+                            }
+                        }
+                    }
+                    if p.mutual != "": Text { text: p.mutual; font-size: Theme.body-small; color: Theme.on-surface-variant; wrap: word-wrap; }
+                }
+            }
+            if !p.is-me: HorizontalLayout {
+                spacing: 8px;
+                padding-top: 6px;
+                MButton { text: "Mensagem"; has-icon: true; icon: Icons.chat; horizontal-stretch: 1; clicked => { message(); } }
+                if !p.is-friend && !p.bot: MButton { text: "Adicionar"; kind: 1; has-icon: true; icon: Icons.person-add; clicked => { add-friend(); } }
+            }
+        }
+    }
+}
+
+export component QuickSwitcher inherits Card {
+    in property <[SwitchItem]> items;
+    in-out property <int> index: 0;
+    callback query(string);
+    callback choose(int);
+    callback close();
+    width: 560px;
+    height: 420px;
+    VerticalLayout {
+        padding: 16px;
+        spacing: 10px;
+        Text { text: "Ir para…"; font-size: Theme.title-medium; color: Theme.on-surface; }
+        sf := SearchField {
+            placeholder: "Canais, conversas e servidores";
+            edited => { index = 0; query(self.text); }
+            accepted => { choose(index); }
+            key(e) => {
+                if e.text == Key.Escape { close(); return accept; }
+                if e.text == Key.DownArrow { index = min(items.length - 1, index + 1); return accept; }
+                if e.text == Key.UpArrow { index = max(0, index - 1); return accept; }
+                return reject;
+            }
+        }
+        ListView {
+            vertical-stretch: 1;
+            for it[i] in items: Rectangle {
+                height: 44px;
+                border-radius: Theme.shape-md;
+                background: i == index ? Theme.secondary-container : transparent;
+                StateLayer { border-radius: parent.border-radius; hover: ita.has-hover; }
+                HorizontalLayout {
+                    padding-left: 10px;
+                    padding-right: 10px;
+                    spacing: 10px;
+                    if it.kind == 0: Icon { source: Icons.tag; width: 20px; height: 20px; y: 12px; }
+                    if it.kind != 0: Avatar { url: it.icon; name: "#"; size: 28px; y: 8px; radius: it.kind == 2 ? 8px : 14px; }
+                    Text { text: it.label; color: Theme.on-surface; font-size: Theme.body-medium; font-weight: it.unread ? 700 : 400; vertical-alignment: center; overflow: elide; }
+                    Text { text: it.detail; color: Theme.on-surface-variant; font-size: Theme.label-medium; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; horizontal-alignment: right; }
+                }
+                ita := TouchArea { mouse-cursor: pointer; clicked => { choose(i); } }
+            }
+        }
+        Text { text: "↑↓ navegar · Enter abrir · Esc fechar"; font-size: Theme.label-small; color: Theme.on-surface-variant; }
+    }
+    init => { sf.focus-input(); }
+}
+
+// Diálogo com campo de texto (apelido, convite, status personalizado…)
+export component InputDialog inherits Card {
+    in property <string> title;
+    in property <string> label;
+    in property <string> description;
+    in property <string> confirm: "Salvar";
+    in-out property <string> value <=> tf.text;
+    callback ok(string);
+    callback cancel();
+    width: 420px;
+    height: layout.preferred-height;
+    layout := VerticalLayout {
+        padding: 24px;
+        spacing: 16px;
+        Text { text: title; font-size: Theme.headline-small; color: Theme.on-surface; wrap: word-wrap; }
+        if description != "": Text { text: description; font-size: Theme.body-medium; color: Theme.on-surface-variant; wrap: word-wrap; }
+        tf := TextField { label: label; accepted => { ok(self.text); } }
+        HorizontalLayout {
+            alignment: end;
+            spacing: 8px;
+            MButton { text: "Cancelar"; kind: 3; clicked => { cancel(); } }
+            MButton { text: confirm; clicked => { ok(tf.text); } }
+        }
+    }
+    init => { tf.focus-input(); }
+}
+
+export component ConfirmDialog inherits Card {
+    in property <string> title;
+    in property <string> text;
+    in property <string> confirm: "Confirmar";
+    in property <bool> danger: true;
+    callback ok();
+    callback cancel();
+    width: 400px;
+    height: layout.preferred-height;
+    forward-focus: fs;
+    fs := FocusScope {
+        key-pressed(e) => {
+            if e.text == Key.Escape { cancel(); return accept; }
+            if e.text == Key.Return { ok(); return accept; }
+            return reject;
+        }
+    }
+    layout := VerticalLayout {
+        padding: 24px;
+        spacing: 16px;
+        Text { text: title; font-size: Theme.headline-small; color: Theme.on-surface; wrap: word-wrap; }
+        Text { text: root.text; font-size: Theme.body-medium; color: Theme.on-surface-variant; wrap: word-wrap; }
+        HorizontalLayout {
+            alignment: end;
+            spacing: 8px;
+            MButton { text: "Cancelar"; kind: 3; clicked => { cancel(); } }
+            MButton { text: confirm; kind: danger ? 4 : 0; clicked => { ok(); } }
+        }
+    }
+    init => { fs.focus(); }
+}
+
+export component ImageViewer inherits Rectangle {
+    in property <string> url;
+    in property <string> open-url;
+    in property <int> w;
+    in property <int> h;
+    callback close();
+    background: #000000e0;
+    TouchArea { clicked => { close(); } }
+    property <float> s: min(1.0, min((root.width - 64px) / (w * 1px), (root.height - 120px) / (h * 1px)));
+    Image {
+        source: Img.get(url, Img.epoch);
+        width: w * 1px * s;
+        height: h * 1px * s;
+        image-fit: contain;
+    }
+    HorizontalLayout {
+        y: root.height - 56px;
+        height: 48px;
+        alignment: center;
+        spacing: 8px;
+        MButton { text: "Abrir no navegador"; kind: 1; has-icon: true; icon: Icons.open; clicked => { Actions.open-url(open-url); } }
+        MButton { text: "Copiar link"; kind: 1; has-icon: true; icon: Icons.link; clicked => { Actions.copy(open-url); } }
+        MButton { text: "Fechar"; kind: 0; clicked => { close(); } }
+    }
+    fs := FocusScope { key-pressed(e) => { if e.text == Key.Escape { close(); return accept; } return reject; } }
+    init => { fs.focus(); }
+}
