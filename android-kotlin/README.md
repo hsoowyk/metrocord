@@ -65,6 +65,28 @@ Não implementado nesta primeira versão: chamadas de voz/vídeo e transmissão
 (exigem WebRTC/Opus, o que aumentaria muito o tamanho), loja/Nitro/cobrança e
 endpoints de desenvolvedor de aplicativos.
 
+## Depuração
+
+Configurações → Avançado → **Depuração e logs** (ou aba Você): logs de REST, Gateway e
+erros (com filtros, cópia e compartilhamento), painel de estado (conexão, caches, eventos
+recebidos, memória) e relatório automático de crash na próxima abertura. O token nunca é
+registrado.
+
+## Testes
+
+Os testes rodam na JVM com Robolectric, sem emulador, contra um **servidor Discord falso**
+(REST, CDN e Gateway com zlib-stream) em `app/src/test`:
+
+- `GatewayStoreTest`: READY, mensagens ao vivo, resume, sessão nova, envio otimista,
+  edição, exclusão, reações, ack, digitação e presença.
+- `ApiCoverageTest`: chama cada função de `Api` e confere método + rota com os endpoints
+  do discord.food; gera `app/build/reports/api-coverage.md`.
+- `ScreensTest`: abre todas as telas (e gestos) e salva capturas em `app/build/shots/`.
+
+```sh
+./gradlew :app:testDebugUnitTest
+```
+
 ## Compilar
 
 Requer JDK 17+ e Android SDK (platform 37.2).
