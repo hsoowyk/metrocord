@@ -409,10 +409,18 @@ class Store {
         else if (mentionsMe(msg)) readStates[msg.channelId] = (readStates[msg.channelId] ?: ReadState(0, 0)).let { it.copy(mentions = it.mentions + 1) }
     }
 
+    /** Se a mensagem deve notificar/contar como menção (DMs sempre contam). */
     fun mentionsMe(m: Message): Boolean {
         val myId = me?.id ?: return false
         if (m.author.id == myId) return false
-        if (m.guildId == null && channels[m.channelId]?.type == ChannelType.DM) return true
+        if (m.guildId == null && ChannelType.isPrivate(channels[m.channelId]?.type ?: -1)) return true
+        return highlights(m)
+    }
+
+    /** Se a mensagem me menciona de fato (usado para destacar a mensagem na conversa). */
+    fun highlights(m: Message): Boolean {
+        val myId = me?.id ?: return false
+        if (m.author.id == myId) return false
         if (myId in m.mentions) return true
         val gs = guildSettings[m.guildId ?: 0L]
         if (m.mentionEveryone && gs?.suppressEveryone != true) return true

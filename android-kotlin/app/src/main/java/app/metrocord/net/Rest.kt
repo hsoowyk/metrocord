@@ -33,9 +33,36 @@ class Upload(val name: String, val mime: String, val body: RequestBody, val spoi
  * Cliente HTTP único do app (REST, imagens e Gateway compartilham o mesmo pool de conexões).
  * Usa só o OkHttp e o org.json embutido no Android para manter o APK pequeno.
  */
+/** Registra cada requisição (método, caminho, status, duração). Nunca registra o token. */
+object LogInterceptor : okhttp3.Interceptor {
+    override fun intercept(chain: okhttp3.Interceptor.Chain): okhttp3.Response {
+        val req = chain.request()
+        val api = req.url.encodedPath.startsWith("/api") || req.url.toString().startsWith(Rest.API)
+        val start = System.nanoTime()
+        val label = "${req.method} ${req.url.encodedPath}${req.url.encodedQuery?.let { "?$it" } ?: ""}"
+        return try {
+            val resp = chain.proceed(req)
+            val ms = (System.nanoTime() - start) / 1_000_000
+            when {
+                !resp.isSuccessful && resp.code != 304 -> {
+                    val peek = runCatching { resp.peekBody(2048).string() }.getOrDefault("")
+                    app.metrocord.Log.w("rest", "$label → ${resp.code} (${ms}ms) $peek")
+                }
+                api -> app.metrocord.Log.d("rest", "$label → ${resp.code} (${ms}ms)")
+                else -> app.metrocord.Log.v("cdn", "$label → ${resp.code} (${ms}ms)")
+            }
+            resp
+        } catch (e: java.io.IOException) {
+            app.metrocord.Log.w("rest", "$label → falhou: ${e.javaClass.simpleName}: ${e.message}")
+            throw e
+        }
+    }
+}
+
 object Rest {
-    const val API = "https://discord.com/api/v9"
-    const val CDN = "https://cdn.discordapp.com"
+    /** URLs base (alteráveis nos testes, que usam um servidor falso). */
+    @Volatile var API = "https://discord.com/api/v9"
+    @Volatile var CDN = "https://cdn.discordapp.com"
     const val CHROME = "142.0.0.0"
     var buildNumber = 480_000
 
@@ -54,6 +81,7 @@ object Rest {
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(60, TimeUnit.SECONDS)
             .writeTimeout(120, TimeUnit.SECONDS)
+            .addInterceptor(LogInterceptor)
             .build()
     }
 

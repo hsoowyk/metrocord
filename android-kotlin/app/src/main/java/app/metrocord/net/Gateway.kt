@@ -28,7 +28,7 @@ class Gateway(
     enum class State { DISCONNECTED, CONNECTING, CONNECTED, AUTH_FAILED }
 
     companion object {
-        const val URL = "wss://gateway.discord.gg/?encoding=json&v=9&compress=zlib-stream"
+        @Volatile var URL = "wss://gateway.discord.gg/?encoding=json&v=9&compress=zlib-stream"
         // LAZY_USER_NOTES | NO_AFFINE_USER_IDS | VERSIONED_READ_STATES | VERSIONED_USER_GUILD_SETTINGS | DEDUPE_USER_OBJECTS
         const val CAPABILITIES = 1 or 2 or 4 or 8 or 16
     }
@@ -72,7 +72,7 @@ class Gateway(
         else send(1, seq)
     }
 
-    private fun setState(s: State, msg: String?) { state = s; onState(s, msg) }
+    private fun setState(s: State, msg: String?) { state = s; app.metrocord.Log.i("gateway", "estado: $s${msg?.let { " ($it)" } ?: ""}"); onState(s, msg) }
 
     private fun connect(resume: Boolean) {
         heartbeat?.cancel()
@@ -106,12 +106,18 @@ class Gateway(
                 if (gen == generation) handle(text)
             }
 
+            override fun onOpen(webSocket: WebSocket, response: Response) {
+                app.metrocord.Log.i("gateway", "conectado a ${response.request.url.host} (resume=$resume)")
+            }
+
             override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
+                app.metrocord.Log.w("gateway", "fechando: $code $reason")
                 webSocket.close(code, null)
                 if (gen == generation) closed(code, reason)
             }
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+                app.metrocord.Log.w("gateway", "falha: ${t.javaClass.simpleName}: ${t.message} (http ${response?.code})")
                 if (gen == generation) closed(-1, t.message ?: "falha de rede")
             }
         })
@@ -137,7 +143,7 @@ class Gateway(
     }
 
     private fun handle(text: String) {
-        val o = runCatching { JSONObject(text) }.getOrNull() ?: return
+        val o = runCatching { JSONObject(text) }.getOrElse { app.metrocord.Log.e("gateway", "JSON inválido (${text.length} bytes): ${text.take(200)}", it); return }
         if (!o.isNull("s")) seq = o.optLong("s")
         when (o.optInt("op", -1)) {
             0 -> {
@@ -150,12 +156,15 @@ class Gateway(
                     }
                     "RESUMED" -> { attempts = 0; setState(State.CONNECTED, null) }
                 }
-                runCatching { onDispatch(t, d) }.onFailure { it.printStackTrace() }
+                app.metrocord.Log.v("gateway", "← $t #$seq ${if (app.metrocord.Log.verbose) text.take(1500) else ""}")
+                if (t == "READY" || t == "RESUMED") app.metrocord.Log.i("gateway", "← $t (${text.length / 1024} KB)")
+                runCatching { onDispatch(t, d) }.onFailure { app.metrocord.Log.e("gateway", "erro ao entregar $t", it) }
             }
             1 -> send(1, seq)
-            7 -> scope.launch { connect(resume = true) }
+            7 -> { app.metrocord.Log.i("gateway", "servidor pediu reconexão (op 7)"); scope.launch { connect(resume = true) } }
             9 -> {
                 val resumable = o.optBoolean("d")
+                app.metrocord.Log.w("gateway", "sessão inválida (op 9), resumable=$resumable")
                 if (!resumable) { sessionId = null; seq = null }
                 scope.launch { delay(1000L + Random.nextLong(4000)); connect(resume = resumable) }
             }
@@ -190,7 +199,12 @@ class Gateway(
         }
     }
 
-    fun send(op: Int, d: Any?): Boolean = ws?.send(JSONObject().put("op", op).put("d", d ?: JSONObject.NULL).toString()) ?: false
+    fun send(op: Int, d: Any?): Boolean {
+        if (op != 1) app.metrocord.Log.d("gateway", "→ op $op ${if (op == 2 || op == 6) "(identificação)" else d.toString().take(300)}")
+        val ok = ws?.send(JSONObject().put("op", op).put("d", d ?: JSONObject.NULL).toString()) ?: false
+        if (!ok && op != 1) app.metrocord.Log.w("gateway", "não foi possível enviar op $op (sem conexão)")
+        return ok
+    }
 
     // ---------- comandos enviados ao Gateway ----------
 

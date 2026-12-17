@@ -23,7 +23,14 @@ object ChannelType {
     fun isText(t: Int) = t == TEXT || t == ANNOUNCEMENT || isThread(t) || isPrivate(t) || isVoice(t)
 }
 
-fun ts(s: String?): Long = s?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() } ?: 0L
+/** Converte um timestamp ISO-8601 do Discord ("2026-12-17T16:30:45.123000+00:00") para epoch ms. */
+fun ts(s: String?): Long {
+    if (s.isNullOrBlank()) return 0L
+    return runCatching { java.time.OffsetDateTime.parse(s).toInstant().toEpochMilli() }
+        .recoverCatching { Instant.parse(s).toEpochMilli() }
+        .onFailure { app.metrocord.Log.w("ts", "timestamp inválido: $s") }
+        .getOrDefault(0L)
+}
 fun snowflakeTime(id: Long): Long = (id shr 22) + 1420070400000L
 fun snowflakeAt(ms: Long): Long = (ms - 1420070400000L) shl 22
 
@@ -497,7 +504,7 @@ data class Message(
                 guildId = o.idOrNull("guild_id"),
                 author = o.optJSONObject("author")?.let(users) ?: User(0, "?"),
                 content = o.optString("content"),
-                timestamp = ts(o.str("timestamp")),
+                timestamp = ts(o.str("timestamp")).takeIf { it > 0 } ?: snowflakeTime(o.id("id")),
                 edited = ts(o.str("edited_timestamp")),
                 type = o.optInt("type"),
                 attachments = o.optJSONArray("attachments").map(Attachment::parse),

@@ -13,6 +13,7 @@ import app.metrocord.net.Rest
 class App : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
+        Log.init(this)
         Client.init(this)
     }
 

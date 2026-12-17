@@ -93,7 +93,7 @@ fun MessageRow(
 ) {
     val s = Client.store
     val gid = m.guildId ?: Client.store.channels[m.channelId]?.guildId
-    val mentioned = remember(m) { s.mentionsMe(m) }
+    val mentioned = remember(m) { s.highlights(m) }
     val ctx = LocalContext.current
     val md = remember(gid) {
         MdContext(gid, onUser = { app.show(Overlay.Profile(it, gid)) }, onChannel = { app.openChannel(it) }, onLink = { if (!app.handleLink(it)) openUrl(ctx, it) })
