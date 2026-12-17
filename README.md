@@ -6,6 +6,9 @@ O foco é ser **rápido e leve**: um único binário de ~21 MB, ~30 MB de RAM ao
 > ⚠️ Usar clientes de terceiros viola os Termos de Serviço do Discord e pode, em tese, levar
 > à suspensão da conta. Use por sua conta e risco.
 
+> 📱 Há também um cliente Android nativo em **Kotlin + Material 3 Expressive** em
+> [`android-kotlin/`](android-kotlin/README.md).
+
 ## Recursos
 
 **Conta e conexão**
