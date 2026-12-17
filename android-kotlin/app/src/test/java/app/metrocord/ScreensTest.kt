@@ -5,6 +5,10 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.test.onRoot
 import app.metrocord.data.Message
 import app.metrocord.test.Env
 import app.metrocord.test.Fx
@@ -82,8 +86,30 @@ class ScreensTest {
         shot("03_login_erro")
     }
 
-    @Test fun drawerDms() { home { it.drawerOpen = true; it.selectGuild(null) }; shot("10_drawer_dms") }
-    @Test fun drawerGuild() { home { it.selectGuild(Fx.GUILD); it.drawerOpen = true }; shot("11_drawer_servidor") }
+    @Test fun drawerDms() { home { it.selectGuild(null); it.tab = 0 }; shot("10_aba_servidores_dms") }
+    @Test fun tabMessages() { home { it.tab = 1 }; shot("13_aba_mensagens") }
+    @Test fun tabNotifications() { home { it.tab = 2 }; shot("14_aba_notificacoes", 1200) }
+    @Test fun tabYou() { home { it.tab = 3 }; shot("15_aba_voce", 1200) }
+
+    @Test fun swipeToReply() {
+        home { it.openChannel(Fx.GENERAL) }
+        msg(Fx.GENERAL) { it.content == "eu sei! manda aí" }
+        settle()
+        rule.onNodeWithText("eu sei! manda aí").performTouchInput { swipeLeft(startX = centerX + 200f, endX = centerX - 400f, durationMillis = 300) }
+        settle(300)
+        rule.onAllNodesWithText("Respondendo", substring = true).fetchSemanticsNodes().let { assert(it.isNotEmpty()) { "deslizar para a esquerda deveria responder" } }
+        shot("27_deslizar_responder")
+    }
+
+    @Test fun swipeBack() {
+        val app = home { it.openChannel(Fx.GENERAL) }
+        msg(Fx.GENERAL) { true }
+        settle()
+        rule.onRoot().performTouchInput { swipeRight(startX = 40f, endX = width * 0.9f, durationMillis = 300) }
+        settle(500)
+        assert(app.drawerOpen) { "deslizar para a direita deveria voltar para a lista" }
+    }
+    @Test fun drawerGuild() { home { it.selectGuild(Fx.GUILD); it.tab = 0 }; shot("11_aba_servidores_canais") }
     @Test fun friends() { home { it.openFriends() }; shot("12_amigos") }
 
     @Test fun chatGuild() { home { it.openChannel(Fx.GENERAL) }; msg(Fx.GENERAL) { true }; shot("20_chat_servidor", 2500); File("build/shots/log_chat.txt").writeText(app.metrocord.Log.entries.joinToString("\n")) }

@@ -62,6 +62,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
@@ -80,8 +84,9 @@ fun HomeScreen(app: AppState) {
     LaunchedEffect(Unit) { Client.toasts.collect { snackbar.showSnackbar(it) } }
 
     val top = app.stack.lastOrNull()
-    BackHandler(enabled = app.overlay != null || top != null || (!wide && !app.drawerOpen)) {
+    BackHandler(enabled = app.overlay != null || top != null || (!wide && !app.drawerOpen) || (!wide && app.tab != 0)) {
         when {
+            app.overlay == null && top == null && app.drawerOpen && app.tab != 0 -> app.tab = 0
             app.overlay != null -> app.dismiss()
             app.pop() -> {}
             else -> app.drawerOpen = true
@@ -121,31 +126,41 @@ private fun StackScreen(app: AppState, s: Screen) {
 
 @Composable
 private fun PhoneLayout(app: AppState, snackbar: SnackbarHostState) {
-    val drawer = rememberDrawerState(if (app.drawerOpen) DrawerValue.Open else DrawerValue.Closed)
-    val scope = rememberCoroutineScope()
-    // Mantém AppState.drawerOpen e o estado do drawer sincronizados nos dois sentidos.
-    LaunchedEffect(app.drawerOpen) {
-        if (app.drawerOpen && !drawer.isOpen) drawer.open() else if (!app.drawerOpen && drawer.isOpen) drawer.close()
+    // Como no app do Discord: listas com abas embaixo; a conversa abre por cima, em tela cheia.
+    val chatOpen = !app.drawerOpen && (app.channel != null || app.showFriends)
+    AnimatedContent(
+        targetState = chatOpen, label = "phone",
+        transitionSpec = {
+            if (targetState) (slideInHorizontally { it } + fadeIn()) togetherWith (slideOutHorizontally { -it / 4 } + fadeOut())
+            else (slideInHorizontally { -it / 4 } + fadeIn()) togetherWith (slideOutHorizontally { it } + fadeOut())
+        },
+    ) { open ->
+        if (open) SwipeBack(onBack = { app.drawerOpen = true }) {
+            MainPane(app, snackbar, onMenu = { app.drawerOpen = true }, showMenu = true)
+        } else HomeTabs(app, snackbar)
     }
-    LaunchedEffect(drawer) { snapshotFlow { drawer.currentValue }.collect { app.drawerOpen = it == DrawerValue.Open } }
-    ModalNavigationDrawer(
-        drawerState = drawer,
-        gesturesEnabled = true,
-        drawerContent = {
-            ModalDrawerSheet(
-                drawerContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                windowInsets = WindowInsets(0),
-                modifier = Modifier.fillMaxWidth(0.88f),
-            ) {
-                Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Bottom + WindowInsetsSides.Start))) {
-                    Sidebar(app, Modifier.weight(1f))
-                    UserPanel(app)
+}
+
+/** Arrastar para a direita volta para a lista (o conteúdo acompanha o dedo). */
+@Composable
+private fun SwipeBack(onBack: () -> Unit, content: @Composable () -> Unit) {
+    val offset = remember { androidx.compose.animation.core.Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val threshold = with(density) { 110.dp.toPx() }
+    Box(
+        Modifier.fillMaxSize()
+            .pointerInput(Unit) {
+                detectHorizontalDragGestures(
+                    onDragEnd = { scope.launch { if (offset.value > threshold) { onBack(); offset.snapTo(0f) } else offset.animateTo(0f) } },
+                    onDragCancel = { scope.launch { offset.animateTo(0f) } },
+                ) { change, drag ->
+                    val next = (offset.value + drag).coerceAtLeast(0f)
+                    if (next > 0f || drag > 0f) { change.consume(); scope.launch { offset.snapTo(next) } }
                 }
             }
-        },
-    ) {
-        MainPane(app, snackbar, onMenu = { scope.launch { drawer.open() } }, showMenu = true)
-    }
+            .graphicsLayer { translationX = offset.value },
+    ) { content() }
 }
 
 @Composable
@@ -181,7 +196,7 @@ private fun MainPane(app: AppState, snackbar: SnackbarHostState, onMenu: () -> U
                     navigationIcon = {
                         if (showMenu) IconButton(onClick = onMenu) {
                             val badge = s.dmUnreadCount() + s.guilds.keys.sumOf { s.guildMentions(it) }
-                            Box { Icon(Icons.Default.Menu, "Menu"); if (badge > 0) CountBadge(badge, Modifier.align(Alignment.TopEnd)) }
+                            Box { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Voltar"); if (badge > 0) CountBadge(badge, Modifier.align(Alignment.TopEnd)) }
                         }
                     },
                     title = {
@@ -279,7 +294,7 @@ private fun UserPanel(app: AppState) {
                 }
             }
             IconButton(onClick = { app.show(Overlay.Profile(me.id, null)) }) { Icon(Icons.Default.AlternateEmail, "Meu perfil") }
-            IconButton(onClick = { app.drawerOpen = false; app.push(Screen.Settings) }) { Icon(Icons.Default.Settings, "Configurações") }
+            IconButton(onClick = { app.push(Screen.Settings) }) { Icon(Icons.Default.Settings, "Configurações") }
         }
     }
 }

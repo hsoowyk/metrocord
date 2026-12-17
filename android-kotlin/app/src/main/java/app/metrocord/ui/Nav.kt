@@ -51,7 +51,10 @@ class AppState {
     var channel by mutableStateOf<Long?>(null)
     val stack = mutableStateListOf<Screen>()
     var overlay by mutableStateOf<Overlay?>(null)
+    /** No celular: true = listas (abas), false = conversa aberta em tela cheia. */
     var drawerOpen by mutableStateOf(true)
+    /** Aba inferior no celular: 0 servidores, 1 mensagens, 2 notificações, 3 você. */
+    var tab by mutableStateOf(0)
     var showFriends by mutableStateOf(true)
     /** Mensagem para rolar até, depois de abrir o canal. */
     var jumpTo by mutableStateOf<Long?>(null)

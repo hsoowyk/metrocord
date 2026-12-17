@@ -61,6 +61,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.horizontalDrag
+import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
@@ -105,8 +113,42 @@ fun MessageRow(
         else -> Color.Transparent
     }
     if (m.isSystem) { SystemMessage(m, app, gid); return }
+    // Deslizar para a esquerda responde (como no app do Discord). Para a direita fica livre para "voltar".
+    val swipe = remember { androidx.compose.animation.core.Animatable(0f) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val trigger = with(density) { 64.dp.toPx() }
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    Box(Modifier.fillMaxWidth()) {
+    if (swipe.value < -8f) Icon(
+        Icons.AutoMirrored.Filled.Reply, "Responder",
+        Modifier.align(Alignment.CenterEnd).padding(end = 20.dp).size(26.dp).alpha((-swipe.value / trigger).coerceIn(0f, 1f)),
+        tint = MaterialTheme.colorScheme.primary,
+    )
     Column(
-        Modifier.fillMaxWidth().background(bg)
+        Modifier.fillMaxWidth()
+            .graphicsLayer { translationX = swipe.value }
+            .pointerInput(m.id) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    var passed = false
+                    val start = awaitHorizontalTouchSlopOrCancellation(down.id) { change, over ->
+                        if (over < 0 && m.state == Message.SENT) { change.consume(); passed = true }
+                    } ?: return@awaitEachGesture
+                    if (!passed) return@awaitEachGesture
+                    var armed = false
+                    horizontalDrag(start.id) { change ->
+                        val next = (swipe.value + change.positionChange().x).coerceIn(-trigger * 1.4f, 0f)
+                        change.consume()
+                        scope.launch { swipe.snapTo(next) }
+                        if (!armed && next <= -trigger) { armed = true; haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress) }
+                        if (armed && next > -trigger) armed = false
+                    }
+                    if (swipe.value <= -trigger) onReply(m)
+                    scope.launch { swipe.animateTo(0f) }
+                }
+            }
+            .background(bg)
             .combinedClickable(onClick = {}, onLongClick = { app.show(Overlay.MessageMenu(m)) }, onDoubleClick = { if (m.state == Message.SENT) onReply(m) })
             .padding(start = 12.dp, end = 12.dp, top = if (grouped) 1.dp else 10.dp, bottom = 1.dp)
             .alpha(if (m.state == Message.SENDING) 0.55f else 1f),
@@ -137,6 +179,7 @@ fun MessageRow(
                 }
             }
         }
+    }
     }
 }
 

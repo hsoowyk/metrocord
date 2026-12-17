@@ -117,7 +117,7 @@ fun MessageCard(app: AppState, m: Message, header: String? = null, trailing: (@C
     }
 }
 
-private fun channelLabel(channelId: Long): String {
+fun channelLabel(channelId: Long): String {
     val s = Client.store
     val c = s.channels[channelId] ?: return "canal desconhecido"
     return if (c.guildId != null) "#${c.name} · ${s.guilds[c.guildId]?.name ?: ""}" else s.channelName(c)

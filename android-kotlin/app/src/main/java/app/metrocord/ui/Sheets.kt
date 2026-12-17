@@ -467,7 +467,7 @@ private fun AddServerSheet(app: AppState) {
         MenuItem(Icons.Default.Link, "Entrar com um convite") { join = true }
         MenuItem(Icons.Default.Edit, "Criar um servidor") { create = true }
         MenuItem(Icons.Default.ContentCopy, "Criar a partir de um modelo") { template = true }
-        MenuItem(Icons.Default.Search, "Explorar servidores públicos") { app.dismiss(); app.push(Screen.Discover); app.drawerOpen = false }
+        MenuItem(Icons.Default.Search, "Explorar servidores públicos") { app.dismiss(); app.push(Screen.Discover) }
         Spacer(Modifier.height(24.dp))
     }
     if (join) InputDialog("Entrar em um servidor", "Link ou código do convite", confirm = "Continuar", supporting = "Ex.: discord.gg/abc123", onDismiss = { join = false }) {
@@ -569,10 +569,10 @@ private fun GuildMenu(app: AppState, guildId: Long) {
             if (s.can(guildId, null, Perm.CREATE_INVITE)) item { MenuItem(Icons.Default.Link, "Convidar pessoas") { invite = true } }
             item { MenuItem(Icons.Default.Campaign, "Notificações") { app.show(Overlay.Notifications(guildId, null)) } }
             item { MenuItem(Icons.Default.Edit, "Editar perfil no servidor") { nick = true } }
-            item { MenuItem(Icons.Default.Search, "Buscar no servidor") { app.dismiss(); app.push(Screen.Search(guildId, null)); app.drawerOpen = false } }
-            item { MenuItem(Icons.Default.Forum, "Eventos") { app.dismiss(); app.push(Screen.Events(guildId)); app.drawerOpen = false } }
+            item { MenuItem(Icons.Default.Search, "Buscar no servidor") { app.dismiss(); app.push(Screen.Search(guildId, null)) } }
+            item { MenuItem(Icons.Default.Forum, "Eventos") { app.dismiss(); app.push(Screen.Events(guildId)) } }
             if (s.can(guildId, null, Perm.MANAGE_CHANNELS)) item { MenuItem(Icons.Default.Edit, "Criar canal") { app.show(Overlay.CreateChannel(guildId, null)) } }
-            if (manage) item { MenuItem(Icons.Default.Edit, "Configurações do servidor") { app.dismiss(); app.push(Screen.GuildSettings(guildId)); app.drawerOpen = false } }
+            if (manage) item { MenuItem(Icons.Default.Edit, "Configurações do servidor") { app.dismiss(); app.push(Screen.GuildSettings(guildId)) } }
             item {
                 ListItem(
                     headlineContent = { Text("Ocultar canais silenciados") },
@@ -653,7 +653,7 @@ private fun ChannelMenu(app: AppState, channelId: Long) {
                 }
             }
             if (gid != null && s.can(gid, channelId, Perm.MANAGE_CHANNELS)) {
-                item { MenuItem(Icons.Default.Edit, "Editar canal") { app.dismiss(); app.push(Screen.ChannelSettings(channelId)); app.drawerOpen = false } }
+                item { MenuItem(Icons.Default.Edit, "Editar canal") { app.dismiss(); app.push(Screen.ChannelSettings(channelId)) } }
                 if (c.type == ChannelType.CATEGORY) item { MenuItem(Icons.Default.Edit, "Criar canal nesta categoria") { app.show(Overlay.CreateChannel(gid, c.id)) } }
                 item { MenuItem(Icons.Default.Delete, "Excluir ${if (c.type == ChannelType.CATEGORY) "categoria" else "canal"}", true) { confirmDelete = true } }
             }

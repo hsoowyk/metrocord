@@ -170,7 +170,7 @@ private fun GuildRail(app: AppState) {
             }
         }
         item {
-            RailItem(false, false, 0, onClick = { app.push(Screen.Discover); app.drawerOpen = false }) {
+            RailItem(false, false, 0, onClick = { app.push(Screen.Discover) }) {
                 Box(Modifier.size(48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
                     Icon(Icons.Default.Explore, "Explorar", tint = MaterialTheme.colorScheme.primary)
                 }
@@ -222,7 +222,7 @@ fun GroupIcon(ch: Channel, size: androidx.compose.ui.unit.Dp) {
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun DmList(app: AppState) {
+fun DmList(app: AppState) {
     val s = Client.store
     var filter by rememberSaveable { mutableStateOf("") }
     val pending = s.relationships.values.count { it.type == Relationship.INCOMING }
@@ -240,9 +240,9 @@ private fun DmList(app: AppState) {
             )
         }
         item { NavRow(Icons.Default.People, "Amigos", pending, app.showFriends && app.guild == null) { app.openFriends() } }
-        if (requests > 0) item { NavRow(Icons.Default.MarkEmailUnread, "Pedidos de mensagem", requests, false) { app.push(Screen.MessageRequests); app.drawerOpen = false } }
-        item { NavRow(Icons.Default.AlternateEmail, "Menções", 0, false) { app.push(Screen.Mentions); app.drawerOpen = false } }
-        item { NavRow(Icons.Default.Bookmark, "Mensagens salvas", 0, false) { app.push(Screen.Saved); app.drawerOpen = false } }
+        if (requests > 0) item { NavRow(Icons.Default.MarkEmailUnread, "Pedidos de mensagem", requests, false) { app.push(Screen.MessageRequests) } }
+        item { NavRow(Icons.Default.AlternateEmail, "Menções", 0, false) { app.push(Screen.Mentions) } }
+        item { NavRow(Icons.Default.Bookmark, "Mensagens salvas", 0, false) { app.push(Screen.Saved) } }
         item { SectionLabel("Mensagens diretas") }
         val list = s.privateChannels().filter { !it.isMessageRequest && !it.isSpam }.filter { filter.isBlank() || s.channelName(it).contains(filter, true) }
         items(list, key = { it.id }) { ch -> DmRow(app, ch) }
@@ -348,13 +348,13 @@ private fun ChannelList(app: AppState, guildId: Long) {
                         Text(g.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         if (g.premiumTier > 0) Text("Nível ${g.premiumTier} · ${g.premiumCount} impulsos", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
                     }
-                    IconButton(onClick = { app.push(Screen.Search(guildId, null)); app.drawerOpen = false }) { Icon(Icons.Default.Search, "Buscar") }
+                    IconButton(onClick = { app.push(Screen.Search(guildId, null)) }) { Icon(Icons.Default.Search, "Buscar") }
                     IconButton(onClick = { app.show(Overlay.GuildMenu(guildId)) }) { Icon(Icons.Default.MoreVert, "Opções do servidor") }
                 }
             }
         }
         if (events.isNotEmpty() || s.events[guildId] != null) item {
-            NavRow(Icons.Default.Event, if (events.isEmpty()) "Eventos" else "${events.size} evento(s)", 0, false) { app.push(Screen.Events(guildId)); app.drawerOpen = false }
+            NavRow(Icons.Default.Event, if (events.isEmpty()) "Eventos" else "${events.size} evento(s)", 0, false) { app.push(Screen.Events(guildId)) }
         }
         items(top, key = { it.id }) { ChannelRow(app, it, threads[it.id].orEmpty(), hideMuted) }
         cats.forEach { cat ->
