@@ -155,6 +155,7 @@ export component AppWindow inherits Window {
     in-out property <bool> notifications: true;
     in-out property <bool> notify-all-dms: true;
     in-out property <bool> send-typing: true;
+    in-out property <bool> gpu: false;
     callback logout();
     callback theme-changed();
     callback settings-changed();
@@ -519,6 +520,7 @@ export component AppWindow inherits Window {
             notifications <=> root.notifications;
             notify-all-dms <=> root.notify-all-dms;
             send-typing <=> root.send-typing;
+            gpu <=> root.gpu;
             close => { show-settings = false; }
             logout => { show-settings = false; root.logout(); }
             theme-changed => { root.theme-changed(); }

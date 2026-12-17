@@ -18,6 +18,7 @@ export component SettingsView inherits Rectangle {
     in-out property <bool> notifications;
     in-out property <bool> notify-all-dms: true;
     in-out property <bool> send-typing: true;
+    in-out property <bool> gpu: false;
     in-out property <bool> compact <=> Theme.compact;
     in-out property <bool> show-embeds <=> Theme.show-embeds;
     in-out property <bool> show-images <=> Theme.show-images;
@@ -171,6 +172,7 @@ export component SettingsView inherits Rectangle {
                     if section == 4: VerticalLayout {
                         spacing: 8px;
                         SwitchRow { label: "Modo desenvolvedor"; description: "Mostra opções de copiar IDs em menus."; checked <=> root.dev-mode; toggled => { settings-changed(); } }
+                        SwitchRow { label: "Aceleração por GPU"; description: "Renderiza com OpenGL. Mais suave em telas grandes, mas usa bem mais memória. Vale após reiniciar."; checked <=> root.gpu; toggled => { settings-changed(); } }
                         HorizontalLayout {
                             alignment: start;
                             MButton { text: "Copiar meu token"; kind: 2; has-icon: true; icon: Icons.copy; clicked => { copy-token(); } }

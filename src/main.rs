@@ -28,12 +28,34 @@ fn id(s: &str) -> Id {
     s.parse().unwrap_or(0)
 }
 
+/// Escolhe o renderizador. O software (padrão) mantém o uso de memória
+/// em ~30 MB; o OpenGL carrega o driver (Mesa etc.), que custa >100 MB.
+/// `SLINT_BACKEND` no ambiente tem prioridade.
+fn select_backend(gpu: bool) {
+    if std::env::var_os("SLINT_BACKEND").is_some() {
+        return;
+    }
+    let renderer = if gpu { "femtovg" } else { "software" };
+    let ok = slint::BackendSelector::new()
+        .backend_name("winit".into())
+        .renderer_name(renderer.into())
+        .select();
+    if ok.is_err() && gpu {
+        let _ = slint::BackendSelector::new()
+            .backend_name("winit".into())
+            .renderer_name("software".into())
+            .select();
+    }
+}
+
 fn main() -> Result<(), slint::PlatformError> {
     #[allow(deprecated)]
     let _ = rustls::crypto::ring::default_provider().install_default();
 
     let cfg = config::Config::load();
+    select_backend(cfg.gpu);
     let ui = AppWindow::new()?;
+    ui.set_gpu(cfg.gpu);
 
     // tema e preferências salvas
     ui.set_theme_mode(cfg.theme_mode);
@@ -68,6 +90,31 @@ fn main() -> Result<(), slint::PlatformError> {
         for ev in demo::events() {
             app::dispatch(ev);
         }
+        // abre uma tela específica para conferência visual (METROCORD_DEMO=friends|settings|emoji|profile|switcher|light)
+        let view = std::env::var("METROCORD_DEMO").unwrap_or_default();
+        slint::Timer::single_shot(std::time::Duration::from_millis(600), move || {
+            with_app(move |a| {
+                let Some(ui) = a.ui.upgrade() else { return };
+                match view.as_str() {
+                    "friends" => a.select_home(),
+                    "settings" => {
+                        ui.set_show_settings(true);
+                        ui.set_mem_usage(util::memory_usage().into());
+                    }
+                    "appearance" => {
+                        ui.set_show_settings(true);
+                    }
+                    "emoji" => a.open_emoji_picker(None),
+                    "profile" => a.open_profile(1001),
+                    "switcher" => {
+                        a.switcher_query("");
+                        ui.set_show_switcher(true);
+                    }
+                    "dm" => a.select_channel(4002),
+                    _ => {}
+                }
+            })
+        });
     } else {
         app.borrow_mut().start();
     }
@@ -263,6 +310,7 @@ fn wire(ui: &AppWindow) {
             a.cfg.notifications = ui.get_notifications();
             a.cfg.notify_all_dms = ui.get_notify_all_dms();
             a.cfg.send_typing = ui.get_send_typing();
+            a.cfg.gpu = ui.get_gpu();
             a.cfg.show_members = ui.get_show_members();
             a.cfg.save();
             if compact_changed {
