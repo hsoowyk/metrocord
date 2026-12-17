@@ -1,7 +1,8 @@
 //! Notificações na área de trabalho (opcional, feature "notifications").
 
+#[allow(dead_code)]
 pub fn show(title: &str, body: &str) {
-    #[cfg(feature = "notifications")]
+    #[cfg(all(feature = "notifications", not(target_os = "android")))]
     {
         let (title, body) = (title.to_string(), body.to_string());
         std::thread::spawn(move || {
@@ -13,7 +14,7 @@ pub fn show(title: &str, body: &str) {
                 .show();
         });
     }
-    #[cfg(not(feature = "notifications"))]
+    #[cfg(any(not(feature = "notifications"), target_os = "android"))]
     {
         let _ = (title, body);
     }

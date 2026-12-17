@@ -203,13 +203,27 @@ export component AppWindow inherits Window {
         clip.text = "";
     }
 
+    // área livre: fora das barras do sistema e acima do teclado virtual
+    property <length> kb-overlap: root.virtual-keyboard-size.height > 0 ? max(0px, root.height - root.virtual-keyboard-position.y) : 0px;
+    property <length> inset-top: root.safe-area-insets.top;
+    property <length> inset-bottom: max(root.safe-area-insets.bottom, kb-overlap);
+    property <length> inset-left: root.safe-area-insets.left;
+    property <length> inset-right: root.safe-area-insets.right;
+    property <length> area-w: root.width - inset-left - inset-right;
+    property <length> area-h: root.height - inset-top - inset-bottom;
+    in-out property <bool> members-overlay;
+
     property <bool> narrow: root.width < 760px;
+    property <length> media-max: narrow ? max(160px, area-w - 104px) : 400px;
+    init => { Theme.media-max = media-max; }
+    changed media-max => { Theme.media-max = media-max; }
     property <bool> wide: root.width >= 1100px;
 
     // TextInput invisível usado para copiar para a área de transferência
     clip := TextInput { visible: false; width: 0; height: 0; }
 
     if screen == 0: Rectangle {
+        x: inset-left; y: inset-top; width: area-w; height: area-h;
         background: Theme.surface;
         VerticalLayout {
             alignment: center;
@@ -226,6 +240,7 @@ export component AppWindow inherits Window {
     }
 
     if screen == 1: LoginView {
+        x: inset-left; y: inset-top; width: area-w; height: area-h;
         tab <=> root.login-tab;
         qr-image: root.qr-image;
         qr-status: root.qr-status;
@@ -240,12 +255,35 @@ export component AppWindow inherits Window {
     }
 
     main := FocusScope {
+        x: inset-left;
+        y: inset-top;
+        width: area-w;
+        height: area-h;
         visible: screen == 2;
+        init => { self.focus(); }
         enabled: screen == 2;
         capture-key-pressed(e) => {
             if e.modifiers.control && (e.text == "k" || e.text == "K") { show-switcher = true; return accept; }
             if e.modifiers.control && e.text == "," { open-settings(); return accept; }
+            if e.text == Key.Back {
+                // botão "voltar" do Android: fecha o que estiver aberto, depois volta à lista de canais
+                if show-image { show-image = false; return accept; }
+                if show-input { show-input = false; return accept; }
+                if show-confirm { show-confirm = false; return accept; }
+                if show-emoji { show-emoji = false; return accept; }
+                if show-profile { show-profile = false; return accept; }
+                if show-switcher { show-switcher = false; return accept; }
+                if show-status-menu { show-status-menu = false; return accept; }
+                if show-settings { show-settings = false; return accept; }
+                if members-overlay { members-overlay = false; return accept; }
+                if side-panel != 0 { side-panel = 0; return accept; }
+                if editing || reply-name != "" { root.composer-cancel(); return accept; }
+                if narrow && !drawer-open { drawer-open = true; return accept; }
+                Actions.open-url("app:background");
+                return accept;
+            }
             if e.text == Key.Escape {
+                if members-overlay { members-overlay = false; return accept; }
                 if show-image { show-image = false; return accept; }
                 if show-emoji { show-emoji = false; return accept; }
                 if show-profile { show-profile = false; return accept; }
@@ -261,8 +299,8 @@ export component AppWindow inherits Window {
         HorizontalLayout {
             x: 0;
             y: 0;
-            width: root.width;
-            height: root.height;
+            width: area-w;
+            height: area-h;
             if !narrow || drawer-open: GuildRail {
                 guilds: root.guilds;
                 home-selected: root.home-selected;
@@ -274,7 +312,7 @@ export component AppWindow inherits Window {
                 add-server => { root.add-server(); }
             }
             if !narrow || drawer-open: VerticalLayout {
-                width: narrow ? root.width - 72px : 264px;
+                width: narrow ? area-w - 72px : 264px;
                 ChannelList {
                     vertical-stretch: 1;
                     channels: root.channels;
@@ -283,7 +321,7 @@ export component AppWindow inherits Window {
                     is-home: root.home-selected;
                     friends-selected: root.friends-selected;
                     pending-friends: root.pending-friends;
-                    select-channel(id) => { root.drawer-open = false; root.select-channel(id); }
+                    select-channel(id) => { root.drawer-open = false; root.members-overlay = false; root.select-channel(id); }
                     toggle-category(id) => { root.toggle-category(id); }
                     channel-action(id, a) => { root.channel-action(id, a); }
                     open-friends => { root.drawer-open = false; root.open-friends(); }
@@ -366,7 +404,7 @@ export component AppWindow inherits Window {
                                 horizontal-stretch: 1;
                             }
                             IconButton { y: 8px; icon: Icons.pin; selected: side-panel == 1; hint: "Mensagens fixadas"; clicked => { if side-panel == 1 { side-panel = 0; } else { open-pins(); } } }
-                            if members-available: IconButton { y: 8px; icon: Icons.group; selected: show-members; hint: "Lista de membros"; clicked => { show-members = !show-members; } }
+                            if members-available: IconButton { y: 8px; icon: Icons.group; selected: wide ? show-members : members-overlay; hint: "Lista de membros"; clicked => { if wide { show-members = !show-members; } else { members-overlay = !members-overlay; } } }
                             IconButton { y: 8px; icon: Icons.search; selected: side-panel == 2; hint: "Buscar"; clicked => { side-panel = side-panel == 2 ? 0 : 2; } }
                         }
                         Divider { y: parent.height - 1px; }
@@ -446,12 +484,43 @@ export component AppWindow inherits Window {
             }
         }
 
+        // lista de membros sobreposta em telas menores
+        if members-overlay && !wide && members-available: Rectangle {
+            background: narrow ? Theme.surface : #00000060;
+            TouchArea { clicked => { members-overlay = false; } }
+            Rectangle {
+                x: narrow ? 0 : parent.width - self.width;
+                width: narrow ? parent.width : 300px;
+                background: Theme.surface-container-low;
+                TouchArea { }
+                VerticalLayout {
+                    Rectangle {
+                        height: 56px;
+                        HorizontalLayout {
+                            padding-left: 4px;
+                            padding-right: 8px;
+                            spacing: 8px;
+                            IconButton { y: 8px; icon: narrow ? Icons.back : Icons.close; clicked => { members-overlay = false; } }
+                            Text { text: "Membros"; font-size: Theme.title-medium; font-weight: 600; color: Theme.on-surface; vertical-alignment: center; horizontal-stretch: 1; }
+                        }
+                    }
+                    MemberList {
+                        vertical-stretch: 1;
+                        width: parent.width;
+                        members: root.members;
+                        title: root.members-title;
+                        scrolled-to(a, b) => { root.members-range(a, b); }
+                    }
+                }
+            }
+        }
+
         // menu de status
         if show-status-menu: Rectangle {
             TouchArea { clicked => { show-status-menu = false; } }
             Card {
                 x: 8px;
-                y: root.height - self.height - 68px;
+                y: area-h - self.height - 68px;
                 width: 260px;
                 height: sl.preferred-height;
                 border-radius: Theme.shape-md;
@@ -473,8 +542,8 @@ export component AppWindow inherits Window {
         if show-emoji: Rectangle {
             TouchArea { clicked => { show-emoji = false; } }
             EmojiPicker {
-                x: max(8px, root.width - self.width - (side-panel != 0 ? 400px : 24px));
-                y: max(8px, root.height - self.height - 90px);
+                x: max(8px, area-w - self.width - (side-panel != 0 ? 400px : 24px));
+                y: max(8px, area-h - self.height - 90px);
                 emojis: root.emojis;
                 search(q) => { root.emoji-search(q); }
                 pick(k) => { root.emoji-pick(k); }
@@ -485,7 +554,7 @@ export component AppWindow inherits Window {
         if show-profile: Scrim {
             dismiss => { show-profile = false; }
             ProfileCard {
-                width: min(340px, root.width - 24px);
+                width: min(340px, area-w - 24px);
                 p: root.profile;
                 message => { show-profile = false; root.profile-message(); }
                 add-friend => { root.profile-add-friend(); }
@@ -497,7 +566,7 @@ export component AppWindow inherits Window {
             dismiss => { show-switcher = false; }
             QuickSwitcher {
                 y: 80px;
-                width: min(560px, root.width - 24px);
+                width: min(560px, area-w - 24px);
                 items: root.switch-items;
                 query(q) => { root.switcher-query(q); }
                 choose(i) => { show-switcher = false; root.switcher-choose(i); }
@@ -540,7 +609,7 @@ export component AppWindow inherits Window {
         if show-input: Scrim {
             dismiss => { show-input = false; }
             InputDialog {
-                width: min(420px, root.width - 24px);
+                width: min(420px, area-w - 24px);
                 title: root.input-title;
                 label: root.input-label;
                 description: root.input-description;
@@ -554,7 +623,7 @@ export component AppWindow inherits Window {
         if show-confirm: Scrim {
             dismiss => { show-confirm = false; }
             ConfirmDialog {
-                width: min(400px, root.width - 24px);
+                width: min(400px, area-w - 24px);
                 title: root.confirm-title;
                 text: root.confirm-text;
                 confirm: root.confirm-button;
@@ -566,7 +635,7 @@ export component AppWindow inherits Window {
 
     // snackbar M3
     if toast != "": Rectangle {
-        y: root.height - self.height - 24px;
+        y: root.height - inset-bottom - self.height - 24px;
         width: min(480px, root.width - 32px);
         height: tt.preferred-height + 28px;
         border-radius: Theme.shape-xs;

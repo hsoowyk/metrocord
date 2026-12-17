@@ -14,11 +14,14 @@ component Rich inherits StyledText {
 component AttachmentView inherits Rectangle {
     in property <AttachmentItem> a;
     property <bool> revealed;
-    width: a.is-image && Theme.show-images ? a.w * 1px : 320px;
-    height: a.is-image && Theme.show-images ? a.h * 1px : 64px;
+    // imagens encolhem proporcionalmente em telas estreitas
+    property <length> img-w: min(a.w * 1px, Theme.media-max);
+    property <length> img-h: a.w > 0 ? a.h * 1px * (img-w / 1px) / a.w : a.h * 1px;
+    width: a.is-image && Theme.show-images ? img-w : min(320px, Theme.media-max);
+    height: a.is-image && Theme.show-images ? img-h : 64px;
     if a.is-image && Theme.show-images: Rectangle {
-        width: a.w * 1px;
-        height: a.h * 1px;
+        width: img-w;
+        height: img-h;
         border-radius: Theme.shape-md;
         clip: true;
         background: Theme.surface-container-high;
@@ -47,7 +50,7 @@ component AttachmentView inherits Rectangle {
         }
     }
     if !a.is-image || !Theme.show-images: Rectangle {
-        width: 320px;
+        width: min(320px, Theme.media-max);
         height: 64px;
         border-radius: Theme.shape-md;
         background: Theme.surface-container-high;
@@ -72,11 +75,13 @@ component AttachmentView inherits Rectangle {
 
 component EmbedCard inherits Rectangle {
     in property <EmbedItem> e;
-    max-width: e.is-media ? e.image-w * 1px : 520px;
+    property <length> media-w: min(e.image-w * 1px, Theme.media-max);
+    property <length> media-h: e.image-w > 0 ? e.image-h * 1px * (media-w / 1px) / e.image-w : e.image-h * 1px;
+    max-width: e.is-media ? media-w : min(520px, Theme.media-max + 40px);
     VerticalLayout {
     if e.is-media: Rectangle {
-        width: e.image-w * 1px;
-        height: e.image-h * 1px;
+        width: media-w;
+        height: media-h;
         border-radius: Theme.shape-md;
         clip: true;
         background: Theme.surface-container-high;
@@ -123,8 +128,8 @@ component EmbedCard inherits Rectangle {
                     Rich { text: f.value; default-font-size: Theme.body-small + 1px; }
                 }
                 if e.image != "" && Theme.show-images: Rectangle {
-                    width: e.image-w * 1px;
-                    height: e.image-h * 1px;
+                    width: min(e.image-w * 1px, Theme.media-max - 32px);
+                    height: e.image-w > 0 ? e.image-h * 1px * (self.width / 1px) / e.image-w : e.image-h * 1px;
                     border-radius: Theme.shape-sm;
                     clip: true;
                     Image { source: Img.get(e.image, Img.epoch); width: parent.width; height: parent.height; image-fit: cover; }

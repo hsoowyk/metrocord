@@ -35,6 +35,10 @@ export global Theme {
     in-out property <bool> show-embeds: true;
     in-out property <bool> show-images: true;
     in-out property <bool> dev-mode: false;
+    // interface de celular (Android): toque, tela cheia, sem anexos
+    in-out property <bool> mobile: false;
+    // largura máxima de imagens/cartões nas mensagens (ajustada à largura da tela)
+    in-out property <length> media-max: 400px;
     in-out property <float> scale: 1.0;
 
     // Cores de status (iguais às do Discord para reconhecimento imediato)

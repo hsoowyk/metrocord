@@ -56,7 +56,10 @@ impl Api {
             .gzip(true)
             .connect_timeout(Duration::from_secs(15))
             .timeout(Duration::from_secs(120))
-            .pool_max_idle_per_host(4)
+            .pool_max_idle_per_host(4);
+        #[cfg(target_os = "android")]
+        let client = client.tls_backend_preconfigured((*crate::platform::tls_config(&[b"h2", b"http/1.1"])).clone());
+        let client = client
             .build()
             .expect("cliente http");
         Self { client, token: token.map(Into::into), super_props: sp.into(), ua: ua.into() }
@@ -219,7 +222,10 @@ pub async fn service(mut rx: mpsc::UnboundedReceiver<Cmd>, emit: Emitter) {
         .user_agent(os_and_ua().1)
         .connect_timeout(Duration::from_secs(15))
         .timeout(Duration::from_secs(60))
-        .pool_max_idle_per_host(6)
+        .pool_max_idle_per_host(6);
+    #[cfg(target_os = "android")]
+    let cdn = cdn.tls_backend_preconfigured((*crate::platform::tls_config(&[b"h2", b"http/1.1"])).clone());
+    let cdn = cdn
         .build()
         .expect("cliente cdn");
     let img_sem = Arc::new(Semaphore::new(6));

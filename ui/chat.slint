@@ -134,7 +134,7 @@ export component Composer inherits Rectangle {
                 VerticalLayout {
                     alignment: end;
                     padding-bottom: 6px;
-                    IconButton { icon: Icons.add-circle; enabled: root.enabled; hint: "Anexar arquivo"; clicked => { attach(); } }
+                    IconButton { visible: !Theme.mobile; width: Theme.mobile ? 0 : 40px; icon: Icons.add-circle; enabled: root.enabled; hint: "Anexar arquivo"; clicked => { attach(); } }
                 }
                 Rectangle {
                     horizontal-stretch: 1;
@@ -246,6 +246,7 @@ export component MessageList inherits Rectangle {
     lv := ListView {
         width: parent.width;
         height: parent.height;
+        horizontal-scrollbar-policy: always-off;
         scrolled => {
             root.stick = root.at-bottom;
             root.scrolled();

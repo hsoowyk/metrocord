@@ -52,9 +52,7 @@ impl Default for Config {
 }
 
 fn path() -> Option<PathBuf> {
-    let mut p = dirs::config_dir()?;
-    p.push("metrocord");
-    Some(p.join("config.json"))
+    Some(crate::platform::data_dir()?.join("config.json"))
 }
 
 impl Config {

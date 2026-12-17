@@ -581,7 +581,7 @@ impl App {
             Change::Relationships(incoming) => {
                 if let Some(uid) = incoming {
                     if self.cfg.notifications {
-                        crate::notify::show("Pedido de amizade", &format!("{} enviou um pedido de amizade", self.s.display_name(None, uid)));
+                        crate::platform::notify("Pedido de amizade", &format!("{} enviou um pedido de amizade", self.s.display_name(None, uid)), uid);
                     }
                 }
                 self.mark(DIRTY_FRIENDS | DIRTY_GUILDS);
@@ -670,7 +670,7 @@ impl App {
         let Some(m) = self.s.messages.get(&cid).and_then(|l| l.msgs.iter().find(|m| m.id == mid)).cloned().or(None) else {
             // mensagem fora do cache: notifica sem texto
             let title = if dm { self.s.channel_name(c) } else { format!("#{}", self.s.channel_name(c)) };
-            crate::notify::show(&title, "Nova menção");
+            crate::platform::notify(&title, "Nova menção", cid);
             return;
         };
         let gid = c.guild_id;
@@ -686,7 +686,7 @@ impl App {
         if body.is_empty() && !m.attachments.is_empty() {
             body = format!("Enviou {} anexo(s)", m.attachments.len());
         }
-        crate::notify::show(&title, &body);
+        crate::platform::notify(&title, &body, cid);
     }
 
     // ================================================================== refresh de modelos
@@ -1734,7 +1734,7 @@ impl App {
     }
 
     pub fn attach(&mut self) {
-        #[cfg(feature = "file-dialog")]
+        #[cfg(all(feature = "file-dialog", not(target_os = "android")))]
         {
             let pick = || rfd::FileDialog::new().set_title("Anexar arquivos").pick_files().unwrap_or_default();
             #[cfg(target_os = "macos")]
@@ -1750,8 +1750,8 @@ impl App {
                 });
             }
         }
-        #[cfg(not(feature = "file-dialog"))]
-        self.toast("Compilado sem suporte a seletor de arquivos");
+        #[cfg(any(not(feature = "file-dialog"), target_os = "android"))]
+        self.toast("Anexar arquivos ainda não é suportado nesta versão");
     }
 
     pub fn add_files(&mut self, files: Vec<PathBuf>) {
@@ -2188,7 +2188,9 @@ impl App {
     }
 
     pub fn open_url(&mut self, url: &str) {
-        if let Some(id) = url.strip_prefix("user:") {
+        if url == "app:background" {
+            crate::platform::move_to_back();
+        } else if let Some(id) = url.strip_prefix("user:") {
             self.open_profile(parse_id(id));
         } else if let Some(id) = url.strip_prefix("channel:") {
             self.select_channel(parse_id(id));
@@ -2218,13 +2220,13 @@ impl App {
                     self.select_channel(cid);
                 }
             } else {
-                let _ = open::that_detached(url);
+                crate::platform::open_url(url);
             }
         } else if url.starts_with("https://discord.gg/") || url.starts_with("https://discord.com/invite/") {
             let code = url.rsplit('/').next().unwrap_or("").to_string();
             self.ask_input(InputKind::Invite, "Entrar no servidor", "Convite", "Confirme o convite para entrar no servidor.", &code, "Entrar");
         } else if url.starts_with("http://") || url.starts_with("https://") {
-            let _ = open::that_detached(url);
+            crate::platform::open_url(url);
         }
     }
 

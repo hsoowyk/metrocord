@@ -24,7 +24,13 @@ pub async fn connect(req: Request) -> Result<(Ws, Response), String> {
     let host = req.uri().host().unwrap_or("").to_string();
     let port = req.uri().port_u16().unwrap_or(443);
     let Some(proxy) = proxy_for(&host) else {
+        #[cfg(not(target_os = "android"))]
         return tokio_tungstenite::connect_async(req).await.map_err(|e| e.to_string());
+        #[cfg(target_os = "android")]
+        {
+            let stream = TcpStream::connect((host.as_str(), port)).await.map_err(|e| e.to_string())?;
+            return tls(req, stream).await;
+        }
     };
     let rest = proxy.split("://").nth(1).unwrap_or(&proxy).trim_end_matches('/');
     let (auth, addr) = match rest.rsplit_once('@') {
@@ -51,5 +57,13 @@ pub async fn connect(req: Request) -> Result<(Ws, Response), String> {
     if status != "200" {
         return Err(format!("proxy recusou CONNECT ({status})"));
     }
-    tokio_tungstenite::client_async_tls_with_config(req, stream, None, None).await.map_err(|e| e.to_string())
+    tls(req, stream).await
+}
+
+async fn tls(req: Request, stream: TcpStream) -> Result<(Ws, Response), String> {
+    #[cfg(target_os = "android")]
+    let connector = Some(tokio_tungstenite::Connector::Rustls(crate::platform::tls_config(&[b"http/1.1"])));
+    #[cfg(not(target_os = "android"))]
+    let connector = None;
+    tokio_tungstenite::client_async_tls_with_config(req, stream, None, connector).await.map_err(|e| e.to_string())
 }
