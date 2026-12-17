@@ -136,6 +136,21 @@ class GatewayStoreTest {
         assertEquals("sem duplicata após o MESSAGE_CREATE", 1, list.count { it.content == "olá do teste **forte**" })
     }
 
+    @Test fun a07b_ownMessageStaysWhenGatewayEchoComesFirst() {
+        // Relato do usuário: "quando eu digito e envio, minha mensagem não aparece".
+        Client.openChannel(Fx.GENERAL)
+        val list = s.messagesOf(Fx.GENERAL)
+        fake.echoBeforeResponse = true
+        try {
+            val mark = fake.requests.size
+            Client.send(Fx.GENERAL, "eco primeiro")
+            waitUntil(what = "POST") { Env.requestsSince(mark).any { it.method == "POST" } }
+            Env.pump(1500)
+            assertEquals("a mensagem enviada continua na conversa", 1, list.count { it.content == "eco primeiro" })
+            assertEquals(Message.SENT, list.last { it.content == "eco primeiro" }.state)
+        } finally { fake.echoBeforeResponse = false }
+    }
+
     @Test fun a08_editDeleteReact() {
         Client.openChannel(Fx.GENERAL)
         val list = s.messagesOf(Fx.GENERAL)
@@ -158,6 +173,10 @@ class GatewayStoreTest {
     }
 
     @Test fun a09_ackOnOpen() {
+        // Garante que o canal tem algo não lido, independente da ordem dos testes.
+        val id = Fx.sf(0.0, 91)
+        fake.dispatch("MESSAGE_CREATE", Fx.msg(id, Fx.GENERAL, Fx.u(Fx.KYO), "não lida", Fx.GUILD))
+        waitUntil(what = "canal não lido") { s.isUnread(s.channels[Fx.GENERAL]!!) }
         val mark = fake.requests.size
         Client.openChannel(Fx.GENERAL)
         Client.onForeground(true)

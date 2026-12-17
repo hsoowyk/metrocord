@@ -360,8 +360,14 @@ object Client {
                 val resp = Api.sendMessage(local.channelId, body, files)
                 val sent = Message.parse(resp, store::userFrom)
                 val list = store.messagesOf(local.channelId)
-                val i = list.indexOfFirst { it.nonce == local.nonce }
-                if (i >= 0) { if (list.any { it.id == sent.id }) list.removeAt(i) else list[i] = sent }
+                // O MESSAGE_CREATE do Gateway costuma chegar ANTES desta resposta e já substitui a mensagem local.
+                // Antes, a busca por nonce achava essa mensagem já confirmada e a removia — a sua mensagem sumia.
+                val i = list.indexOfFirst { it.nonce == local.nonce && it.state != Message.SENT }
+                when {
+                    i < 0 -> if (list.none { it.id == sent.id }) list.add(sent)
+                    list.any { it.id == sent.id } -> list.removeAt(i)
+                    else -> list[i] = sent
+                }
                 store.channels[local.channelId]?.let { store.channels[it.id] = it.copy(lastMessageId = maxOf(it.lastMessageId, sent.id)) }
                 store.readStates[local.channelId] = ReadState(sent.id, 0)
             } catch (e: kotlinx.coroutines.CancellationException) {

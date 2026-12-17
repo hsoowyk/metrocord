@@ -33,6 +33,7 @@ class FakeDiscord : AutoCloseable {
     @Volatile var compress = true
     val connections = AtomicInteger()
     val identifies = AtomicInteger()
+    @Volatile var echoBeforeResponse = false
     val resumes = AtomicInteger()
     private val seq = AtomicLong()
     private var deflater = Deflater()
@@ -108,7 +109,9 @@ class FakeDiscord : AutoCloseable {
                 body.optJSONObject("message_reference")?.let { m.put("message_reference", it); m.put("referenced_message", Fx.messagesFor(ch).firstOrNull { x -> x.getString("id") == it.optString("message_id") } ?: JSONObject.NULL) }
                 body.optJSONObject("poll")?.let { m.put("poll", it.put("results", Fx.o("is_finalized" to false, "answer_counts" to Fx.a()))) }
                 // O Discord também entrega a mensagem pelo Gateway.
-                Thread { Thread.sleep(50); dispatch("MESSAGE_CREATE", JSONObject(m.toString())) }.start()
+                // Como no Discord real, o eco pelo Gateway pode chegar antes da resposta HTTP.
+                if (echoBeforeResponse) { dispatch("MESSAGE_CREATE", JSONObject(m.toString())); Thread.sleep(300) }
+                else Thread { Thread.sleep(50); dispatch("MESSAGE_CREATE", JSONObject(m.toString())) }.start()
                 json(m)
             }
             r.method == "PATCH" && p.matches(Regex("/channels/\\d+/messages/\\d+")) -> {
