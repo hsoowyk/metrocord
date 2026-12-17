@@ -278,4 +278,43 @@ object Api {
         json("version" to "1.0", "variant" to variant, "language" to "en", "breadcrumbs" to breadcrumbs.toJsonArray(), "elements" to JSONObject(), "name" to "message",
             "channel_id" to channelId.toString(), "message_id" to messageId.toString()),
     )
+
+    // ===================== MFA (2FA) =====================
+    /** Etapa sensível: a resposta 401/60003 traz um ticket que é verificado em /mfa/finish. */
+    suspend fun mfaFinish(ticket: String, type: String, data: String) =
+        (Rest.post("/mfa/finish", json("ticket" to ticket, "mfa_type" to type, "data" to data)) as JSONObject).getString("token")
+    suspend fun enableTotp(password: String, secret: String, code: String) =
+        Rest.post("/users/@me/mfa/totp/enable", json("password" to password, "secret" to secret, "code" to code)) as JSONObject
+    suspend fun disableTotp(mfaToken: String?) = Rest.request("POST", "/users/@me/mfa/totp/disable", JSONObject(),
+        headers = mfaToken?.let { mapOf("X-Discord-MFA-Authorization" to it) } ?: emptyMap()) as? JSONObject
+    /** Envia ao e-mail a chave para ver os códigos de backup; devolve nonce e regenerate_nonce. */
+    suspend fun backupCodesChallenge(password: String) = Rest.post("/auth/verify/view-backup-codes-challenge", json("password" to password)) as? JSONObject ?: JSONObject()
+    suspend fun backupCodes(key: String, nonce: String, regenerate: Boolean) =
+        (Rest.post("/users/@me/mfa/codes-verification", json("key" to key, "nonce" to nonce, "regenerate" to regenerate)) as JSONObject).optJSONArray("backup_codes") ?: JSONArray()
+
+    // ===================== GIFs =====================
+    suspend fun gifSearch(q: String) = Rest.get("/gifs/search", mapOf("q" to q, "media_format" to "mp4", "locale" to Rest.locale(), "limit" to 50)).let { (it as? JSONArray) ?: (it as? JSONObject)?.optJSONArray("gifs") ?: JSONArray() }
+    suspend fun gifTrending() = Rest.obj("/gifs/trending", mapOf("media_format" to "mp4", "locale" to Rest.locale()))
+    suspend fun gifTrendingGifs() = Rest.get("/gifs/trending-gifs", mapOf("media_format" to "mp4", "locale" to Rest.locale(), "limit" to 50)).let { (it as? JSONArray) ?: JSONArray() }
+    suspend fun gifSuggest(q: String) = Rest.get("/gifs/suggest", mapOf("q" to q, "limit" to 8, "locale" to Rest.locale())).let { (it as? JSONArray) ?: JSONArray() }
+    suspend fun gifSelect(id: String, q: String) = runCatching { Rest.post("/gifs/select", json("id" to id, "q" to q)) }
+
+    // ===================== Uploads na nuvem (mensagens de voz) =====================
+    suspend fun requestUploads(channelId: Long, files: List<Pair<String, Long>>) =
+        (Rest.post("/channels/$channelId/attachments", json("files" to JSONArray().apply {
+            files.forEachIndexed { i, (name, size) -> put(json("id" to i.toString(), "filename" to name, "file_size" to size)) }
+        })) as JSONObject).getJSONArray("attachments")
+
+    // ===================== Integração de membros =====================
+    suspend fun onboarding(guildId: Long) = Rest.obj("/guilds/$guildId/onboarding")
+    suspend fun setOnboardingResponses(guildId: Long, options: List<Long>, prompts: List<Long>) {
+        val now = System.currentTimeMillis()
+        Rest.put("/guilds/$guildId/onboarding-responses", json(
+            "onboarding_responses" to options.map { it.toString() }.toJsonArray(),
+            "onboarding_prompts_seen" to JSONObject().apply { prompts.forEach { put(it.toString(), now) } },
+            "onboarding_responses_seen" to JSONObject().apply { options.forEach { put(it.toString(), now) } },
+        ))
+    }
+    suspend fun submitJoinRequest(guildId: Long, formFields: JSONArray, version: Any?) =
+        Rest.put("/guilds/$guildId/requests/@me", json("form_fields" to formFields, "version" to version))
 }

@@ -40,6 +40,8 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.asRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.random.Random
@@ -358,6 +360,16 @@ object Client {
         scope.launch {
             try {
                 val resp = Api.sendMessage(local.channelId, body, files)
+                confirmSent(local, resp)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                failSent(local, e)
+            }
+        }
+    }
+
+    private fun confirmSent(local: Message, resp: JSONObject) {
                 val sent = Message.parse(resp, store::userFrom)
                 val list = store.messagesOf(local.channelId)
                 // O MESSAGE_CREATE do Gateway costuma chegar ANTES desta resposta e já substitui a mensagem local.
@@ -370,15 +382,86 @@ object Client {
                 }
                 store.channels[local.channelId]?.let { store.channels[it.id] = it.copy(lastMessageId = maxOf(it.lastMessageId, sent.id)) }
                 store.readStates[local.channelId] = ReadState(sent.id, 0)
+    }
+
+    private fun failSent(local: Message, e: Throwable) {
+        Log.w("send", "falha ao enviar: ${e.message}")
+        val list = store.messagesOf(local.channelId)
+        val i = list.indexOfFirst { it.nonce == local.nonce && it.state != Message.SENT }
+        if (i >= 0) list[i] = list[i].copy(state = Message.FAILED)
+        toast(errorText(e))
+    }
+
+    /**
+     * Mensagem de voz: o áudio vai para o upload na nuvem (PUT direto na URL assinada)
+     * e a mensagem referencia o arquivo enviado, com duração e forma de onda.
+     */
+    fun sendVoice(channelId: Long, file: java.io.File, durationSecs: Double, waveform: ByteArray, replyTo: Message? = null) {
+        val me = store.me ?: return
+        val nonce = (snowflakeNow() + Random.nextLong(1 shl 20)).toString()
+        val local = Message(
+            id = Long.MAX_VALUE - Random.nextLong(1_000_000), channelId = channelId, guildId = store.channels[channelId]?.guildId,
+            author = me, content = "", timestamp = System.currentTimeMillis(), nonce = nonce, state = Message.SENDING,
+            refMessageId = replyTo?.id, replied = replyTo, localUploads = 1,
+        )
+        store.messagesOf(channelId).add(local)
+        scope.launch {
+            try {
+                val up = Api.requestUploads(channelId, listOf("voice-message.ogg" to file.length())).getJSONObject(0)
+                withContext(Dispatchers.IO) {
+                    val req = okhttp3.Request.Builder().url(up.getString("upload_url"))
+                        .put(file.asRequestBody("audio/ogg".toMediaType()))
+                        .header("User-Agent", Rest.userAgent).build()
+                    Rest.client.newCall(req).execute().use { if (!it.isSuccessful) throw java.io.IOException("upload falhou: HTTP ${it.code}") }
+                }
+                val att = json(
+                    "id" to "0", "filename" to "voice-message.ogg", "uploaded_filename" to up.getString("upload_filename"),
+                    "duration_secs" to durationSecs, "waveform" to android.util.Base64.encodeToString(waveform, android.util.Base64.NO_WRAP),
+                )
+                val body = json("content" to "", "nonce" to nonce, "flags" to 8192, "attachments" to JSONArray().put(att), "channel_id" to channelId.toString(), "type" to 0)
+                replyTo?.let { body.put("message_reference", json("channel_id" to channelId.toString(), "message_id" to it.id.toString(), "guild_id" to local.guildId?.toString())) }
+                confirmSent(local, Api.sendMessage(channelId, body))
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Throwable) {
-                val list = store.messagesOf(local.channelId)
-                val i = list.indexOfFirst { it.nonce == local.nonce }
-                if (i >= 0) list[i] = list[i].copy(state = Message.FAILED)
-                toast(errorText(e))
+                failSent(local, e)
+            } finally {
+                file.delete()
             }
         }
+    }
+
+    // ---------------------------------------------------------------------------
+    // Verificação em duas etapas para ações sensíveis
+    // ---------------------------------------------------------------------------
+
+    /** Pedido de código exibido pela interface; [answer] recebe (tipo, dado) ou null se cancelado. */
+    class MfaPrompt(val methods: List<String>, val answer: kotlinx.coroutines.CompletableDeferred<Pair<String, String>?>)
+    var mfaPrompt by mutableStateOf<MfaPrompt?>(null)
+
+    /**
+     * Executa [block]; se o Discord responder 60003 (verificação necessária), pede o código ao usuário,
+     * valida em /mfa/finish e repete com o cabeçalho X-Discord-MFA-Authorization.
+     */
+    suspend fun <T> withMfa(block: suspend (mfaToken: String?) -> T): T {
+        try {
+            return block(null)
+        } catch (e: ApiException) {
+            val mfa = e.body?.optJSONObject("mfa")
+            if (e.code != 60003 || mfa == null) throw e
+            val methods = mfa.optJSONArray("methods").map { it.optString("type") }.ifEmpty { listOf("password") }
+            val answer = kotlinx.coroutines.CompletableDeferred<Pair<String, String>?>()
+            withContext(Dispatchers.Main) { mfaPrompt = MfaPrompt(methods, answer) }
+            val (type, data) = try { answer.await() } finally { withContext(Dispatchers.Main) { mfaPrompt = null } } ?: throw kotlinx.coroutines.CancellationException("verificação cancelada")
+            val token = Api.mfaFinish(mfa.getString("ticket"), type, data)
+            return block(token)
+        }
+    }
+
+    /** O Discord troca o token ao ligar/desligar a 2FA: guarda o novo sem reiniciar a sessão. */
+    fun replaceToken(newToken: String) {
+        token = newToken; Rest.token = newToken
+        sp.edit().putString("token", newToken).apply()
     }
 
     fun retry(m: Message) {

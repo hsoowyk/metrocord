@@ -1,5 +1,7 @@
 package app.metrocord.ui
 
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Gif
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -133,6 +135,7 @@ fun ChatScreen(app: AppState, channelId: Long, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize()) {
         MessageList(app, ch, composer, Modifier.weight(1f))
         TypingIndicator(ch)
+        ch.guildId?.let { MemberVerificationBar(it) }
         when {
             ch.isMessageRequest -> MessageRequestBar(app, ch)
             !Client.canSend(ch) -> Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
@@ -291,6 +294,9 @@ private fun Composer(app: AppState, ch: Channel, st: ComposerState) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var emojiPicker by remember { mutableStateOf(false) }
+    var gifPicker by remember { mutableStateOf(false) }
+    val recorder = remember(ch.id) { VoiceRecorder(ctx) }
+    val startVoice = rememberVoiceStarter(recorder)
     var plusMenu by remember { mutableStateOf(false) }
     var pollDialog by remember { mutableStateOf(false) }
     var command by remember { mutableStateOf<AppCommand?>(null) }
@@ -439,7 +445,10 @@ private fun Composer(app: AppState, ch: Channel, st: ComposerState) {
             if (st.files.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 st.files.forEach { f -> FileChip(f) { st.files.remove(f) } }
             }
-            Row(Modifier.padding(horizontal = 6.dp, vertical = 6.dp), verticalAlignment = Alignment.Bottom) {
+            if (recorder.recording) VoiceRecordBar(recorder, onCancel = { recorder.cancel() }, onSend = {
+                val r = recorder.finish()
+                if (r == null) Client.toast("Gravação curta demais") else { Client.sendVoice(ch.id, r.first, r.second, r.third, st.replyTo); st.replyTo = null }
+            }) else Row(Modifier.padding(horizontal = 6.dp, vertical = 6.dp), verticalAlignment = Alignment.Bottom) {
                 Box {
                     IconButton(onClick = { plusMenu = true }) { Icon(Icons.Default.Add, "Mais") }
                     DropdownMenu(plusMenu, { plusMenu = false }) {
@@ -474,12 +483,16 @@ private fun Composer(app: AppState, ch: Channel, st: ComposerState) {
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         }
+                        if (st.editing == null) IconButton(onClick = { gifPicker = true }) { Icon(Icons.Default.Gif, "GIFs e figurinhas") }
                         IconButton(onClick = { emojiPicker = true }) { Icon(Icons.Default.EmojiEmotions, "Emojis") }
                     }
                 }
                 Spacer(Modifier.width(6.dp))
                 val canSend = st.text.text.isNotBlank() || st.files.isNotEmpty()
-                FilledIconButton(onClick = { send() }, enabled = canSend, modifier = Modifier.size(48.dp)) {
+                val canVoice = !canSend && st.editing == null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q &&
+                    (ch.guildId == null || s.can(ch.guildId, ch.id, Perm.SEND_VOICE_MESSAGES))
+                if (canVoice) FilledIconButton(onClick = startVoice, modifier = Modifier.size(48.dp)) { Icon(Icons.Default.Mic, "Gravar mensagem de voz") }
+                else FilledIconButton(onClick = { send() }, enabled = canSend, modifier = Modifier.size(48.dp)) {
                     Icon(if (st.editing != null) Icons.Default.Edit else Icons.AutoMirrored.Filled.Send, "Enviar")
                 }
             }
@@ -500,6 +513,9 @@ private fun Composer(app: AppState, ch: Channel, st: ComposerState) {
         st.text = TextFieldValue(t.substring(0, c) + code + t.substring(c), TextRange(c + code.length))
         Client.addRecentEmoji(e)
     }
+    if (gifPicker) GifStickerSheet(ch.guildId, onDismiss = { gifPicker = false },
+        onGif = { url -> gifPicker = false; Client.send(ch.id, url, st.replyTo, st.replyMention); st.replyTo = null },
+        onSticker = { id -> gifPicker = false; Client.send(ch.id, "", st.replyTo, st.replyMention, stickers = listOf(id)); st.replyTo = null })
     if (pollDialog) PollDialog(onDismiss = { pollDialog = false }) { body -> Client.act { Api.sendMessage(ch.id, body) } }
     command?.let { c -> CommandDialog(ch, c, onDismiss = { command = null }) }
 }

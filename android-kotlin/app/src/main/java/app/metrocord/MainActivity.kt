@@ -1,5 +1,6 @@
 package app.metrocord
 
+import app.metrocord.ui.MfaPromptDialog
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -31,6 +32,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MetrocordTheme {
                 crash.value?.let { CrashReportDialog(it) { crash.value = null } }
+                MfaPromptDialog()
                 Crossfade(Client.token != null, label = "auth") { logged ->
                     if (logged) HomeScreen(app) else LoginScreen()
                 }

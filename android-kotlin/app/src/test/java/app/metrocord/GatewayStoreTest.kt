@@ -31,6 +31,13 @@ class GatewayStoreTest {
     @Before fun setUp() = Env.boot()
 
     @Test fun a01_readyLoadsEverything() {
+        // Outras classes de teste podem ter lido canais nesta JVM: começa de uma sessão nova.
+        Client.visibleChannel = null
+        val before = fake.identifies.get()
+        fake.allowResume = false
+        fake.kill(4000)
+        waitUntil(20_000, "sessão nova") { fake.identifies.get() > before && Client.connection == Gateway.State.CONNECTED && s.me != null && s.guilds.size == 2 }
+        fake.allowResume = true
         assertEquals("kywoosh", s.me?.username)
         assertEquals(2, s.guilds.size)
         assertEquals(listOf(Fx.GUILD, Fx.GUILD2), s.sortedGuilds())
@@ -40,7 +47,7 @@ class GatewayStoreTest {
         assertEquals("dnd", s.presences[Fx.ANNE]?.status)
         assertEquals("anne ✿", s.membersOf(Fx.GUILD)[Fx.ANNE]?.nick)
         assertEquals("programando 🌙", s.customStatus)
-        assertTrue("canal com mensagens não lidas", s.isUnread(s.channels[Fx.GENERAL]!!))
+        assertTrue("canal com mensagens não lidas: rs=${s.readStates[Fx.GENERAL]} last=${s.channels[Fx.GENERAL]?.lastMessageId} visible=${Client.visibleChannel}", s.isUnread(s.channels[Fx.GENERAL]!!))
         assertFalse("canal lido", s.isUnread(s.channels[Fx.MEDIA]!!))
         assertEquals(2, s.mentionCount(Fx.DM_ANNE))
         waitUntil(what = "estado de voz do READY_SUPPLEMENTAL") { s.voiceStates[Fx.LOOPY]?.channelId == Fx.VOICE }

@@ -691,6 +691,7 @@ fun ChannelSettingsScreen(app: AppState, channelId: Long) {
                     }
                 }) { Text("Salvar") }
             }
+            if (!c.isThread) item { OverwritesSection(s.channels[channelId] ?: c) }
             if (c.type == ChannelType.ANNOUNCEMENT) item {
                 HorizontalDivider()
                 Text("Seguir este canal", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))

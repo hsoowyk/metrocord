@@ -1,5 +1,13 @@
 package app.metrocord
 
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasScrollToNodeAction
+import org.junit.Assert.assertEquals
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -201,6 +209,104 @@ class ScreensTest {
     }
 
     @Test fun channelSettings() { home { it.openChannel(Fx.GENERAL); it.push(Screen.ChannelSettings(Fx.GENERAL)) }; shot("80_canal_config") }
+
+    private fun gifFixtures() {
+        Env.fake.on("GET", "/gifs/trending") { Fx.o("categories" to Fx.a(Fx.o("name" to "feliz", "src" to "CDN/c.png"), Fx.o("name" to "triste", "src" to "CDN/d.png")), "gifs" to Fx.a()) }
+        Env.fake.on("GET", "/gifs/search") { Fx.a(Fx.o("id" to "1", "url" to "https://tenor.com/view/gato-1", "src" to "x.mp4", "gif_src" to "x.gif", "preview" to "CDN/p.png", "width" to 200, "height" to 120)) }
+    }
+
+    @Test fun gifSheet() {
+        gifFixtures()
+        home { it.openChannel(Fx.GENERAL) }
+        msg(Fx.GENERAL) { true }
+        rule.onNodeWithContentDescription("GIFs e figurinhas").performClick()
+        shot("94_gifs_categorias", 1000)
+    }
+
+    @Test fun gifAndStickerPicker() {
+        // Conteúdo da folha testado direto: os nós de uma folha modal não ficam acessíveis no Robolectric.
+        gifFixtures()
+        var sent: String? = null
+        var sticker: Long? = null
+        rule.setContent { MetrocordTheme { androidx.compose.material3.Surface { app.metrocord.ui.GifStickerContent(Fx.GUILD, { sent = it }, { sticker = it }) } } }
+        settle(800)
+        rule.onNodeWithText("feliz").performClick()
+        Env.waitUntil(what = "resultados de GIF") { rule.waitForIdle(); rule.onAllNodesWithContentDescription("GIF 1").fetchSemanticsNodes().isNotEmpty() }
+        shot("95_gifs_resultados", 1200)
+        rule.onNodeWithContentDescription("GIF 1").performClick()
+        assertEquals("https://tenor.com/view/gato-1", sent)
+        rule.onNodeWithText("Figurinhas").performClick()
+        shot("96_figurinhas")
+        rule.onNodeWithContentDescription("Gato").performClick()
+        assertEquals(5101L, sticker)
+    }
+
+    @Test fun micButtonWhenEmpty() {
+        home { it.openChannel(Fx.GENERAL) }
+        msg(Fx.GENERAL) { true }
+        rule.onNodeWithContentDescription("Gravar mensagem de voz").assertExists()
+    }
+
+    @Test fun twoFactor() {
+        home { it.push(Screen.TwoFactor) }
+        shot("97_2fa")
+        // Diálogo com campo de texto: relógio manual (o cursor anima para sempre no Robolectric).
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithText("Ativar app autenticador").performClick()
+        rule.mainClock.advanceTimeBy(800); Env.pump(200); rule.mainClock.advanceTimeBy(300)
+        File("build/shots").mkdirs(); captureScreenRoboImage("build/shots/98_2fa_senha.png")
+    }
+
+    @Test fun mfaPrompt() {
+        val d = kotlinx.coroutines.CompletableDeferred<Pair<String, String>?>()
+        try {
+            rule.setContent { MetrocordTheme { app.metrocord.ui.MfaPromptDialog() } }
+            settle(100)
+            // Campo de texto: relógio manual e nenhuma sincronização depois que o diálogo aparece.
+            rule.mainClock.autoAdvance = false
+            rule.runOnUiThread { Client.mfaPrompt = Client.MfaPrompt(listOf("totp", "backup", "webauthn"), d) }
+            rule.mainClock.advanceTimeBy(800); Env.pump(100); rule.mainClock.advanceTimeBy(300)
+            File("build/shots").mkdirs(); captureScreenRoboImage("build/shots/99_mfa_pedido.png")
+        } finally {
+            d.complete(null)
+            rule.runOnUiThread { Client.mfaPrompt = null }
+        }
+    }
+
+    @Test fun channelPermissions() {
+        home { it.openChannel(Fx.GENERAL); it.push(Screen.ChannelSettings(Fx.GENERAL)) }
+        settle()
+        rule.onNode(hasScrollToNodeAction() and hasAnyDescendant(hasText("Salvar"))).performScrollToNode(hasText("Adicionar cargo ou membro"))
+        rule.onNodeWithText("Adicionar cargo ou membro").performClick()
+        shot("9a_permissoes_adicionar")
+        rule.onAllNodesWithText("@everyone").onFirst().performClick()
+        shot("9b_permissoes_editor")
+    }
+
+    @Test fun onboarding() {
+        Env.fake.on("GET", "/guilds/\\d+/onboarding") {
+            Fx.o("guild_id" to "${Fx.GUILD}", "enabled" to true, "mode" to 0, "default_channel_ids" to Fx.a(), "responses" to Fx.a("12"),
+                "prompts" to Fx.a(Fx.o("id" to "5", "type" to 0, "title" to "Do que você gosta?", "single_select" to false, "required" to true, "in_onboarding" to true,
+                    "options" to Fx.a(Fx.o("id" to "11", "title" to "Jogos", "emoji" to Fx.o("name" to "🎮"), "role_ids" to Fx.a(), "channel_ids" to Fx.a()),
+                        Fx.o("id" to "12", "title" to "Música", "emoji" to Fx.o("name" to "🎵"), "role_ids" to Fx.a(), "channel_ids" to Fx.a())))))
+        }
+        home { it.push(Screen.Onboarding(Fx.GUILD)) }
+        shot("9c_integracao", 1000)
+    }
+
+    @Test fun memberVerification() {
+        Env.fake.on("GET", "/guilds/\\d+/member-verification") {
+            Fx.o("version" to "2026-01-01T00:00:00+00:00", "description" to "Bem-vindo!", "form_fields" to Fx.a(
+                Fx.o("field_type" to "TERMS", "label" to "Leia as regras", "required" to true, "values" to Fx.a("Respeite todos", "Sem spam")),
+                Fx.o("field_type" to "MULTIPLE_CHOICE", "label" to "Como chegou aqui?", "required" to false, "choices" to Fx.a("Amigo", "Site"))))
+        }
+        rule.setContent { MetrocordTheme { app.metrocord.ui.MemberVerificationDialog(Fx.GUILD) {} } }
+        shot("9d_verificacao_membro", 1000)
+        rule.onNodeWithText("Li e aceito as regras").performClick()
+        val mark = Env.fake.requests.size
+        rule.onNodeWithText("Enviar").performClick()
+        Env.waitUntil(what = "pedido enviado") { Env.requestsSince(mark).any { it.method == "PUT" && it.path.endsWith("/requests/@me") } }
+    }
 
     @Test @Config(qualifiers = "w1000dp-h700dp-mdpi") fun tablet() { home { it.openChannel(Fx.GENERAL) }; msg(Fx.GENERAL) { true }; shot("90_tablet", 1500) }
     @Test @Config(qualifiers = "w400dp-h860dp-notnight-hdpi") fun lightTheme() { home { it.openChannel(Fx.GENERAL) }; msg(Fx.GENERAL) { true }; shot("91_tema_claro", 1200) }

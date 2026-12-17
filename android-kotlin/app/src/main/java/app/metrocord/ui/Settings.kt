@@ -87,7 +87,7 @@ fun SettingsScreen(app: AppState) {
         SubScreen(p.title, { page = null }) { pad ->
             Column(Modifier.padding(pad)) {
                 when (p) {
-                    Page.ACCOUNT -> AccountPage()
+                    Page.ACCOUNT -> AccountPage(app)
                     Page.PROFILE -> ProfilePage()
                     Page.PRIVACY -> PrivacyPage()
                     Page.SESSIONS -> SessionsPage()
@@ -140,7 +140,7 @@ private fun SwitchRow(title: String, subtitle: String? = null, checked: Boolean,
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun AccountPage() {
+private fun AccountPage(app: AppState) {
     val s = Client.store
     val me = s.me ?: return
     val ctx = LocalContext.current
@@ -170,7 +170,7 @@ private fun AccountPage() {
         item { ListItem(headlineContent = { Text("Nome de usuário") }, supportingContent = { Text(me.username) }, modifier = Modifier.clickable { newValue = me.username; edit = "username" }) }
         item { ListItem(headlineContent = { Text("E-mail") }, supportingContent = { Text(me.email?.let { e -> e.take(2) + "•••" + e.substringAfter('@').let { "@$it" } } ?: "—") }, modifier = Modifier.clickable { edit = "email" }) }
         item { ListItem(headlineContent = { Text("Telefone") }, supportingContent = { Text(me.phone?.let { "•••" + it.takeLast(4) } ?: "Nenhum") }) }
-        item { ListItem(headlineContent = { Text("Autenticação em dois fatores") }, supportingContent = { Text(if (me.mfaEnabled) "Ativada" else "Desativada") }, leadingContent = { Icon(Icons.Default.Lock, null) }) }
+        item { ListItem(headlineContent = { Text("Autenticação em dois fatores") }, supportingContent = { Text(if (me.mfaEnabled) "Ativada" else "Desativada") }, leadingContent = { Icon(Icons.Default.Lock, null) }, modifier = Modifier.clickable { app.push(Screen.TwoFactor) }) }
         item { ListItem(headlineContent = { Text("Senha") }, supportingContent = { Text("Alterar senha") }, modifier = Modifier.clickable { edit = "password" }) }
         item { SectionLabel("HypeSquad") }
         item {

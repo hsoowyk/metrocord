@@ -60,6 +60,12 @@ Baseadas nos endpoints documentados em [docs.discord.food](https://docs.discord.
   `discord.gg`/`discord.com` abrem no app, compartilhar texto/arquivos para o app,
   tema dinâmico (Material You), AMOLED, modo compacto, escala de fonte, layout de
   duas/três colunas em tablets.
+- **Novas:** mensagens de voz (Opus/OGG, Android 10+, com forma de onda), seletor
+  de GIFs (Tenor via Discord) e de figurinhas, editor de permissões por canal
+  (cargos e membros, permitir/herdar/negar), autenticação em dois fatores (ativar
+  com app autenticador, códigos de backup, desativar) com pedido de verificação
+  para ações sensíveis, "Canais e cargos" (integração do servidor) e formulário de
+  verificação de membro.
 
 Não implementado nesta primeira versão: chamadas de voz/vídeo e transmissão
 (exigem WebRTC/Opus, o que aumentaria muito o tamanho), loja/Nitro/cobrança e

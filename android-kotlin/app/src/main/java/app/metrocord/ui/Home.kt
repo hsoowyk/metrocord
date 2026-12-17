@@ -121,6 +121,8 @@ private fun StackScreen(app: AppState, s: Screen) {
         Screen.Discover -> DiscoverScreen(app)
         Screen.MessageRequests -> MessageRequestsScreen(app)
         Screen.Logs -> LogsScreen(app)
+        Screen.TwoFactor -> TwoFactorScreen(app)
+        is Screen.Onboarding -> OnboardingScreen(app, s.guildId)
     }
 }
 

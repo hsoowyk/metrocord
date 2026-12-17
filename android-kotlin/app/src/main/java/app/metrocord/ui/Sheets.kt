@@ -1,5 +1,6 @@
 package app.metrocord.ui
 
+import androidx.compose.material.icons.filled.Tune
 import android.widget.VideoView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -571,6 +572,7 @@ private fun GuildMenu(app: AppState, guildId: Long) {
             item { MenuItem(Icons.Default.Edit, "Editar perfil no servidor") { nick = true } }
             item { MenuItem(Icons.Default.Search, "Buscar no servidor") { app.dismiss(); app.push(Screen.Search(guildId, null)) } }
             item { MenuItem(Icons.Default.Forum, "Eventos") { app.dismiss(); app.push(Screen.Events(guildId)) } }
+            if (s.guilds[guildId]?.features?.contains("GUILD_ONBOARDING") == true) item { MenuItem(Icons.Default.Tune, "Canais e cargos") { app.dismiss(); app.push(Screen.Onboarding(guildId)) } }
             if (s.can(guildId, null, Perm.MANAGE_CHANNELS)) item { MenuItem(Icons.Default.Edit, "Criar canal") { app.show(Overlay.CreateChannel(guildId, null)) } }
             if (manage) item { MenuItem(Icons.Default.Edit, "Configurações do servidor") { app.dismiss(); app.push(Screen.GuildSettings(guildId)) } }
             item {

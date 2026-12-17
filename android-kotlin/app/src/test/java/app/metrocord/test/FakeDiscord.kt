@@ -60,6 +60,10 @@ class FakeDiscord : AutoCloseable {
     fun on(method: String, path: String, body: (Req) -> Any) {
         overrides.add(0, Triple(method, Regex(path), { r -> json(body(r)) }))
     }
+    /** Como [on], mas a função escolhe o status HTTP. */
+    fun onStatus(method: String, path: String, body: (Req) -> Pair<Int, Any>) {
+        overrides.add(0, Triple(method, Regex(path), { r -> body(r).let { (code, v) -> json(v, code) } }))
+    }
 
     private fun fix(s: String) = s.replace("CDN/", "$cdn/").replace("CDN\\/", "$cdn/")
     fun json(v: Any?, code: Int = 200): MockResponse = MockResponse.Builder().code(code)

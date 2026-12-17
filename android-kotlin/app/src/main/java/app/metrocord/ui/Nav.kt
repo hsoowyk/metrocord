@@ -25,6 +25,8 @@ sealed interface Screen {
     data object Discover : Screen
     data object MessageRequests : Screen
     data object Logs : Screen
+    data object TwoFactor : Screen
+    data class Onboarding(val guildId: Long) : Screen
 }
 
 /** Folhas (bottom sheets) e diálogos globais. */
