@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
@@ -170,7 +171,8 @@ private fun MainPane(app: AppState, snackbar: SnackbarHostState, onMenu: () -> U
     var menu by remember { mutableStateOf(false) }
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
-        contentWindowInsets = if (showMenu) WindowInsets.safeDrawing else WindowInsets(0),
+        // O compositor aplica navigationBars/ime por conta própria; aqui só as laterais.
+        contentWindowInsets = if (showMenu) WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal) else WindowInsets(0),
         topBar = {
             Column {
                 TopAppBar(
@@ -234,7 +236,7 @@ private fun MainPane(app: AppState, snackbar: SnackbarHostState, onMenu: () -> U
                 Client.store.me == null -> Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
                     Loading(Modifier); Text("Conectando ao Discord…", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                app.showFriends || ch == null -> FriendsScreen(app)
+                app.showFriends || ch == null -> FriendsScreen(app, Modifier.navigationBarsPadding())
                 else -> ChatScreen(app, ch.id)
             }
         }

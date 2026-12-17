@@ -194,11 +194,22 @@ object Client {
     private var ackJob: Job? = null
 
     private fun onDispatch(t: String, d: JSONObject) {
-        store.dispatch(t, d)
+        try {
+            store.dispatch(t, d)
+        } catch (e: Throwable) {
+            Log.e("store", "falha ao processar $t", e)
+            return
+        }
         when (t) {
             "READY" -> {
-                visibleChannel?.let { c -> store.channels[c]?.guildId?.let { subscribe(it, c) } }
-                store.presences[store.me?.id ?: 0]?.let { }
+                Log.i("store", "READY: ${store.guilds.size} servidores, ${store.channels.size} canais, ${store.relationships.size} relações")
+                // Nova sessão: o que chegou enquanto estávamos desconectados não foi recebido.
+                // Recarrega o canal aberto (as listas dos outros canais foram esvaziadas).
+                visibleChannel?.let { c ->
+                    store.channels[c]?.guildId?.let { subscribe(it, c) }
+                    loading[c] = false
+                    loadMessages(c)
+                }
             }
             "MESSAGE_CREATE" -> {
                 val cid = d.id("channel_id")
@@ -233,7 +244,7 @@ object Client {
         visibleChannel = id
         val ch = store.channels[id]
         ch?.guildId?.let { subscribe(it, id) }
-        if (store.messages[id].isNullOrEmpty()) loadMessages(id)
+        if (store.messages[id].orEmpty().none { it.state == Message.SENT }) loadMessages(id)
         markRead(id)
         Notifier.cancel(ctx, id)
     }

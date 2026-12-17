@@ -54,10 +54,17 @@ class Store {
     var friendSuggestionCount by mutableIntStateOf(0)
     var ackToken: String? = null
 
-    fun reset() {
-        me = null; users.clear(); guilds.clear(); folders = emptyList(); roles.clear(); emojis.clear(); stickers.clear()
+    /**
+     * Limpa o estado. Com [keepMessageLists] (usado no READY de uma reconexão), as listas de
+     * mensagens NÃO são removidas do mapa — só esvaziadas —, porque a tela de chat aberta
+     * guarda a referência da lista; trocá-la deixava o chat congelado após reconectar.
+     */
+    fun reset(keepMessageLists: Boolean = false) {
+        if (!keepMessageLists) me = null
+        users.clear(); guilds.clear(); folders = emptyList(); roles.clear(); emojis.clear(); stickers.clear()
         channels.clear(); members.clear(); presences.clear(); relationships.clear(); readStates.clear(); guildSettings.clear()
-        messages.clear(); reachedStart.clear(); typing.clear(); voiceStates.clear(); memberList.clear(); events.clear(); notes.clear()
+        if (keepMessageLists) messages.values.forEach { it.removeAll { m -> m.state == Message.SENT } } else messages.clear()
+        reachedStart.clear(); typing.clear(); voiceStates.clear(); memberList.clear(); events.clear(); notes.clear()
     }
 
     fun membersOf(guildId: Long): SnapshotStateMap<Long, Member> = members.getOrPut(guildId) { mutableStateMapOf() }
@@ -254,7 +261,7 @@ class Store {
     }
 
     private fun ready(d: JSONObject) {
-        reset()
+        reset(keepMessageLists = true)
         sessionId = d.str("session_id")
         d.optJSONArray("users").each { putUser(it) }
         me = putUser(d.getJSONObject("user"))

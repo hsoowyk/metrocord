@@ -68,8 +68,19 @@ class Gateway(
     /** Força uma reconexão (por exemplo, quando a rede volta). */
     fun poke() {
         if (stopped) return
-        if (state != State.CONNECTED) { reconnectJob?.cancel(); attempts = 0; connect(resume = sessionId != null) }
-        else send(1, seq)
+        if (state != State.CONNECTED) { reconnectJob?.cancel(); attempts = 0; connect(resume = sessionId != null); return }
+        // Conexão "conectada" pode estar morta (ex.: app em segundo plano, troca de rede):
+        // manda um heartbeat e, se não houver ACK em alguns segundos, reconecta e retoma a sessão.
+        acked = false
+        val gen = generation
+        if (!send(1, seq)) { closed(-1, "socket fechado"); return }
+        scope.launch {
+            delay(6_000)
+            if (gen == generation && !acked && !stopped) {
+                app.metrocord.Log.w("gateway", "sem ACK após verificação; reconectando")
+                ws?.cancel(); closed(-1, "conexão inativa")
+            }
+        }
     }
 
     private fun setState(s: State, msg: String?) { state = s; app.metrocord.Log.i("gateway", "estado: $s${msg?.let { " ($it)" } ?: ""}"); onState(s, msg) }

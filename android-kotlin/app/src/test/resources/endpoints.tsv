@@ -1,0 +1,975 @@
+authentication	GET	/auth/sessions	Get Auth Sessions
+authentication	POST	/auth/sessions/logout	Logout Auth Sessions
+authentication	POST	/auth/login	Login Account
+authentication	POST	/auth/mfa/{authenticator_type}	Verify MFA Login
+authentication	POST	/auth/passwordless/start	Start Passwordless Login
+authentication	POST	/auth/conditional/start	Start Conditional Login
+authentication	POST	/auth/conditional/finish	Finish Passwordless Login
+authentication	POST	/auth/authorize-ip	Authorize IP Address
+authentication	POST	/auth/handoff	Create Handoff Token
+authentication	POST	/auth/handoff/exchange	Exchange Handoff Token
+authentication	POST	/auth/register	Register Account
+authentication	POST	/auth/register/phone	Register Account with Phone Number
+authentication	GET	/auth/location-metadata	Get Location Metadata
+authentication	POST	/auth/password/validate	Get Password Strength
+authentication	GET	/unique-username/username-suggestions-unauthed	Get Unique Username Suggestions
+authentication	POST	/unique-username/username-attempt-unauthed	Get Unique Username Eligibility
+authentication	POST	/auth/logout	Logout
+authentication	POST	/auth/forgot	Forgot Password
+authentication	POST	/auth/reset	Reset Password
+authentication	POST	/auth/one-time-login	One-Time Login
+authentication	POST	/auth/revert	Revert Account
+authentication	POST	/mfa/finish	Verify MFA
+authentication	POST	/auth/mfa/sms/send	Send MFA SMS
+gateway_using-gateway	GET	/gateway	Get Gateway
+gateway_using-gateway	GET	/gateway/bot	Get Gateway Bot
+interactions_application-commands	GET	/applications/{application.id}/application-command-index	Get Application Command Index
+interactions_application-commands	GET	/channels/{channel.id}/application-command-index	Get Channel Application Command Index
+interactions_application-commands	GET	/guilds/{guild.id}/application-command-index	Get Guild Application Command Index
+interactions_application-commands	GET	/users/@me/application-command-index	Get User Application Command Index
+interactions_application-commands	GET	/applications/{application.id}/commands	List Global Application Commands
+interactions_application-commands	POST	/applications/{application.id}/commands	Create Global Application Command
+interactions_application-commands	GET	/applications/{application.id}/commands/{command.id}	Get Global Application Command
+interactions_application-commands	PATCH	/applications/{application.id}/commands/{command.id}	Modify Global Application Command
+interactions_application-commands	DELETE	/applications/{application.id}/commands/{command.id}	Delete Global Application Command
+interactions_application-commands	PUT	/applications/{application.id}/commands	Bulk Modify Global Application Commands
+interactions_application-commands	GET	/applications/{application.id}/guilds/{guild.id}/commands	List Guild Application Commands
+interactions_application-commands	POST	/applications/{application.id}/guilds/{guild.id}/commands	Create Guild Application Command
+interactions_application-commands	GET	/applications/{application.id}/guilds/{guild.id}/commands/{command.id}	Get Guild Application Command
+interactions_application-commands	PATCH	/applications/{application.id}/guilds/{guild.id}/commands/{command.id}	Modify Guild Application Command
+interactions_application-commands	DELETE	/applications/{application.id}/guilds/{guild.id}/commands/{command.id}	Delete Guild Application Command
+interactions_application-commands	PUT	/applications/{application.id}/guilds/{guild.id}/commands	Bulk Modify Guild Application Commands
+interactions_application-commands	GET	/applications/{application.id}/guilds/{guild.id}/commands/permissions	List Guild Application Command Permissions
+interactions_application-commands	GET	/applications/{application.id}/guilds/{guild.id}/commands/{command.id}/permissions	Get Application Command Permissions
+interactions_application-commands	PUT	/applications/{application.id}/guilds/{guild.id}/commands/{command.id}/permissions	Modify Application Command Permissions
+interactions_receiving-and-responding	POST	/interactions/{interaction.id}/{interaction.token}/callback	Create Interaction Response
+interactions_receiving-and-responding	GET	/webhooks/{application.id}/{interaction.token}/messages/@original	Get Original Interaction Response
+interactions_receiving-and-responding	PATCH	/webhooks/{application.id}/{interaction.token}/messages/@original	Modify Original Interaction Response
+interactions_receiving-and-responding	DELETE	/webhooks/{application.id}/{interaction.token}/messages/@original	Delete Original Interaction Response
+interactions_receiving-and-responding	POST	/webhooks/{application.id}/{interaction.token}	Create Followup Message
+interactions_receiving-and-responding	GET	/webhooks/{application.id}/{interaction.token}/messages/{message.id}	Get Followup Message
+interactions_receiving-and-responding	PATCH	/webhooks/{application.id}/{interaction.token}/messages/{message.id}	Modify Followup Message
+interactions_receiving-and-responding	DELETE	/webhooks/{application.id}/{interaction.token}/messages/{message.id}	Delete Followup Message
+interactions_receiving-and-responding	POST	/interactions	Create Interaction
+remote-authentication_desktop	POST	/users/@me/remote-auth/login	Exchange Remote Auth Ticket
+remote-authentication_mobile	POST	/users/@me/remote-auth	Create Remote Auth Session
+remote-authentication_mobile	POST	/users/@me/remote-auth/finish	Finish Remote Auth
+remote-authentication_mobile	POST	/users/@me/remote-auth/cancel	Cancel Remote Auth
+resources_ai	POST	/ai/translate	Translate Message
+resources_ai	POST	/ai/title	Paraphrase Thread Title
+resources_ai	POST	/ai/fix-grammar	Fix Grammar
+resources_ai	POST	/ai/summarize-thread/{channel.id}	Summarize Thread
+resources_application-directory	GET	/application-directory-static/categories	List Application Directory Categories
+resources_application-directory	GET	/application-directory-static/collections	List Application Directory Collections
+resources_application-directory	GET	/application-directory-static/applications/{application.id}	Get Application Directory Application
+resources_application-directory	GET	/application-directory/applications/{application.id}/embed	Get Application Directory Application Embed
+resources_application-directory	GET	/application-directory-static/applications/{application.id}/similar	List Application Directory Similar Applications
+resources_application-directory	GET	/application-directory-static/search	Search Applications Directory
+resources_application	GET	/applications	List Applications
+resources_application	GET	/applications-with-assets	List Applications with Assets
+resources_application	POST	/applications	Create Application
+resources_application	GET	/applications/{application.id}	Get Application
+resources_application	GET	/applications/@me	Get Current Application
+resources_application	PATCH	/applications/{application.id}	Modify Application
+resources_application	PATCH	/applications/@me	Modify Current Application
+resources_application	POST	/applications/{application.id}/delete	Delete Application
+resources_application	POST	/applications/{application.id}/transfer	Transfer Application
+resources_application	POST	/applications/{application.id}/reset	Reset Application Secret
+resources_application	GET	/oauth2/applications/{application.id}/allowlist	List Application Testers
+resources_application	POST	/oauth2/applications/{application.id}/allowlist	Add Application Tester
+resources_application	POST	/oauth2/allowlist/accept	Accept Application Tester Invitation
+resources_application	DELETE	/oauth2/applications/{application.id}/allowlist/{user.id}	Remove Application Tester
+resources_application	POST	/applications/{application.id}/bot	Create Application Bot
+resources_application	PATCH	/applications/{application.id}/bot	Modify Application Bot
+resources_application	POST	/applications/{application.id}/bot/reset	Reset Application Bot Token
+resources_application	POST	/applications/{application.id}/request-additional-intents	Request Application Gateway Intents
+resources_application	GET	/applications/{application.id}/discoverability-state	Get Application Discoverability State
+resources_application	GET	/activities/{application.id}/test-mode	Query Application Test Mode
+resources_application	GET	/activities/shelf	List Embedded Activities
+resources_application	POST	/applications/{application.id}/set-embedded	Set Application Embeddability
+resources_application	GET	/applications/{application.id}/embedded-activity-config	Get Embedded Activity Config
+resources_application	PATCH	/applications/{application.id}/embedded-activity-config	Modify Embedded Activity Config
+resources_application	GET	/activities/{application.id}/instances/{channel.id}	List Embedded Activity Instances
+resources_application	GET	/applications/{application.id}/activity-instances/{activity_instance.composite_instance_id}	Get Embedded Activity Instance
+resources_application	POST	/activities/{channel.id}/{application.id}	Launch Embedded Activity
+resources_application	POST	/applications/{application.id}/activities/{instance.location.id}/instances/{instance.instance_id}/leave	Leave Embedded Activity Instance
+resources_application	GET	/applications/{application.id}/proxy-config	Get Application Proxy Config
+resources_application	POST	/applications/{application.id}/proxy-config	Modify Application Proxy Config
+resources_application	GET	/oauth2/applications/{application.id}/assets	List OAuth2 Application Assets
+resources_application	POST	/oauth2/applications/{application.id}/assets	Create OAuth2 Application Asset
+resources_application	DELETE	/oauth2/applications/{application.id}/assets/{oauth2_application_asset.id}	Delete OAuth2 Application Asset
+resources_application	POST	/applications/{application.id}/external-assets	Proxy Application Assets
+resources_application	GET	/applications/{application.id}/assets	Get Application Assets
+resources_application	POST	/applications/{application.id}/assets/upload	Upload Application Asset
+resources_application	POST	/applications/{application.id}/assets	Create Application Asset
+resources_application	PATCH	/applications/{application.id}/{application_asset.key}	Update Application Asset
+resources_application	DELETE	/applications/{application.id}/{application_asset.key}	Delete Application Asset
+resources_application	POST	/applications/{application.id}/attachment	Create Application Attachment
+resources_application	GET	/applications/{application.id}/public	Get Partial Application
+resources_application	GET	/applications/public	List Partial Applications
+resources_application	GET	/applications/{application.id}/rpc	Get RPC Application
+resources_application	GET	/applications/{application.id}/disclosures	List Application Disclosures
+resources_application	POST	/applications/{application.id}/disclosures	Acknowledge Application Disclosures
+resources_application	GET	/guilds/{guild.id}/applications	List Guild Applications
+resources_application	POST	/unverified-applications	Report Unverified Application
+resources_application	POST	/unverified-applications/icons	Upload Unverified Application Icon
+resources_application	GET	/users/@me/applications/role-connections	List User Application Role Connections
+resources_application	GET	/users/@me/applications/{application.id}/role-connection	Get User Application Role Connection
+resources_application	PUT	/users/@me/applications/{application.id}/role-connection	Modify User Application Role Connection
+resources_application	GET	/applications/{application.id}/managed-links/	List Application Managed Links
+resources_application	POST	/applications/{application.id}/managed-links/	Create Application Managed Link
+resources_application	GET	/applications/{application.id}/managed-links/{activity_link.id}	Get Application Managed Link
+resources_application	PATCH	/applications/{application.id}/managed-links/{activity_link.id}	Update Application Managed Link
+resources_application	DELETE	/applications/{application.id}/managed-links/{activity_link.id}	Delete Application Managed Link
+resources_application	POST	/applications/{application.id}/quick-links/	Create Application Quick Link
+resources_application	GET	/applications/{application.id}/quick-links/{activity_link.id}	Get Application Quick Link
+resources_application	GET	/applications/{application.id}/verification	Get Application Verification Eligibility
+resources_application	POST	/applications/{application.id}/auto-verification	Verify Application
+resources_application	GET	/social-sdk/releases	List Social SDK Releases
+resources_application	GET	/social-sdk/releases/{sdk_release.version}	Get Social SDK Release
+resources_application	POST	/applications/{application.id}/social-sdk/enable	Enable Social SDK
+resources_application	GET	/applications/{application.id}/external-identity-provider-configurations	List Application External Identity Provider Configurations
+resources_application	PUT	/applications/{application.id}/external-identity-provider-configurations/{identity_provider_type}	Create Application External Identity Provider Configuration
+resources_application	DELETE	/applications/{application.id}/external-identity-provider-configurations/{identity_provider_type}	Remove Application External Identity Provider Configuration
+resources_application	GET	/applications/{application.id}/can-delete	Get Application Undeletable Reason
+resources_audit-log	GET	/guilds/{guild.id}/audit-logs	List Guild Audit Log Entries
+resources_auto-moderation	GET	/guilds/{guild.id}/auto-moderation/rules	List Guild AutoMod Rules
+resources_auto-moderation	GET	/guilds/{guild.id}/auto-moderation/rules/{automod_rule.id}	Get Guild AutoMod Rule
+resources_auto-moderation	POST	/guilds/{guild.id}/auto-moderation/rules	Create Guild AutoMod Rule
+resources_auto-moderation	POST	/guilds/{guild.id}/auto-moderation/rules/validate	Validate Guild AutoMod Rule
+resources_auto-moderation	PATCH	/guilds/{guild.id}/auto-moderation/rules/{automod_rule.id}	Modify Guild AutoMod Rule
+resources_auto-moderation	DELETE	/guilds/{guild.id}/auto-moderation/rules/{automod_rule.id}	Delete Guild AutoMod Rule
+resources_auto-moderation	POST	/guilds/{guild.id}/auto-moderation/alert-action	Execute AutoMod Alert Action
+resources_auto-moderation	PUT	/guilds/{guild.id}/incident-actions	Modify AutoMod Incident Actions
+resources_auto-moderation	POST	/guilds/{guild.id}/auto-moderation/false-alarm	Resolve AutoMod Incident
+resources_auto-moderation	POST	/guilds/{guild.id}/auto-moderation/report-raid	Report AutoMod Incident
+resources_auto-moderation	POST	/guilds/{guild.id}/auto-moderation/clear-mention-raid	Clear Mention Raid Incident
+resources_billing	GET	/users/@me/billing/country-code	Get Billing Country Code
+resources_billing	GET	/users/@me/billing/location-info	Get Billing Location Info
+resources_billing	GET	/users/@me/billing/payment-sources	List Payment Sources
+resources_billing	GET	/users/@me/billing/payment-sources/{payment_source.id}	Get Payment Source
+resources_billing	GET	/users/@me/billing/payment-source-creation-context	Get Payment Source Creation Context
+resources_billing	POST	/users/@me/billing/payment-sources	Create Payment Source
+resources_billing	PATCH	/users/@me/billing/payment-sources/{payment_source.id}	Modify Payment Source
+resources_billing	DELETE	/users/@me/billing/payment-sources/{payment_source.id}	Delete Payment Source
+resources_billing	POST	/users/@me/billing/payment-sources/validate-billing-address	Validate Billing Address
+resources_billing	POST	/users/@me/billing/stripe/setup-intents	Get Stripe Setup Intent Secret
+resources_billing	POST	/users/@me/billing/paypal/billing-agreement-tokens	Create PayPal Billing Agreement Token
+resources_billing	GET	/users/@me/billing/adyen/payment-methods	List Available Adyen Payment Methods
+resources_billing	POST	/billing/popup-bridge/{payment_source.type}	Create Billing Popup Bridge
+resources_billing	GET	/billing/popup-bridge/{payment_source.type}/callback/{state}/{response_type}	Create Billing Popup Bridge Redirect
+resources_billing	POST	/billing/popup-bridge/{payment_source.type}/callback	Create Billing Popup Bridge Callback
+resources_billing	GET	/users/@me/billing/localized-pricing-promo	Get Localized Pricing Promo
+resources_billing	POST	/users/@me/billing/user-offer	Get User Offer
+resources_billing	POST	/users/@me/billing/user-offer/ack	Acknowledge User Offer
+resources_billing	POST	/users/@me/billing/churn-user-offer	Create Churn User Offer
+resources_billing	GET	/users/@me/billing/churn-user-offer	Get Churn User Offer
+resources_billing	GET	/users/@me/billing/user-trial-offer	Get User Trial Offer
+resources_billing	POST	/users/@me/billing/user-trial-offer/{user_trial_offer.id}/ack	Acknowledge User Trial Offer
+resources_billing	POST	/users/@me/billing/user-offer/redeem	Redeem User Offer
+resources_billing	GET	/users/@me/billing/checkout-recovery	Get Checkout Recovery
+resources_billing	GET	/users/@me/billing/nitro-affinity	List Premium User Affinities
+resources_billing	GET	/users/@me/billing/eligible-application-subscription-guilds	List Eligible Application Subscription Guilds
+resources_channel	GET	/users/@me/channels	List Private Channels
+resources_channel	GET	/users/@me/dms/{user.id}	Get DM Channel
+resources_channel	POST	/users/@me/channels	Create Private Channel
+resources_channel	POST	/users/@me/channels/group-dm-shell	Create Group DM Shell
+resources_channel	GET	/guilds/{guild.id}/channels	List Guild Channels
+resources_channel	GET	/guilds/{guild.id}/top-read-channels	List Guild Top Read Channels
+resources_channel	POST	/guilds/{guild.id}/channels	Create Guild Channel
+resources_channel	PATCH	/guilds/{guild.id}/channels	Modify Guild Channel Positions
+resources_channel	GET	/channels/{channel.id}	Get Channel
+resources_channel	PATCH	/channels/{channel.id}	Modify Channel
+resources_channel	DELETE	/channels/{channel.id}	Delete Channel
+resources_channel	POST	/users/@me/channels/bulk-leave	Bulk Leave Group DMs
+resources_channel	PUT	/channels/{channel.id}/voice-status	Modify Channel Status
+resources_channel	PUT	/channels/{channel.id}/permissions/{overwrite.id}	Modify Channel Permissions
+resources_channel	DELETE	/channels/{channel.id}/permissions/{overwrite.id}	Delete Channel Permission
+resources_channel	POST	/channels/{channel.id}/followers	Follow Channel
+resources_channel	POST	/channels/{channel.id}/typing	Trigger Typing Indicator
+resources_channel	GET	/channels/{channel.id}/call	Get Call Eligibility
+resources_channel	PATCH	/channels/{channel.id}/call	Modify Call
+resources_channel	POST	/channels/{channel.id}/call/ring	Ring Channel Recipients
+resources_channel	POST	/channels/{channel.id}/call/stop-ringing	Stop Ringing Channel Recipients
+resources_channel	PUT	/channels/{channel.id}/recipients/{user.id}	Add Channel Recipient
+resources_channel	DELETE	/channels/{channel.id}/recipients/{user.id}	Remove Channel Recipient
+resources_channel	PUT	/channels/{channel.id}/recipients/@me	Update Message Request
+resources_channel	DELETE	/channels/{channel.id}/recipients/@me	Reject Message Request
+resources_channel	PUT	/channels/recipients/@me/batch-reject	Batch Reject Message Requests
+resources_channel	GET	/users/@me/message-requests/supplemental-data	Get Supplemental Message Request Data
+resources_channel	POST	/channels/{channel.id}/blocked-user-warning-dismissal	Acknowledge Blocked User Warning
+resources_channel	POST	/channels/{channel.id}/safety-warnings/ack	Acknowledge Safety Warnings
+resources_channel	POST	/channels/{channel.id}/add-safety-warning	Add Safety Warning
+resources_channel	DELETE	/channels/{channel.id}/safety-warnings	Delete Safety Warnings
+resources_channel	POST	/channels/{channel.id}/safety-warning/report-false-positive	Report Safety Warning False Positive
+resources_channel	GET	/guilds/{guild.id}/threads/active	List Guild Active Threads
+resources_channel	GET	/channels/{channel.id}/threads/active	List Active Threads
+resources_channel	GET	/channels/{channel.id}/threads/archived/public	List Public Archived Threads
+resources_channel	GET	/channels/{channel.id}/threads/archived/private	List Private Archived Threads
+resources_channel	GET	/channels/{channel.id}/users/@me/threads/archived/private	List Joined Private Archived Threads
+resources_channel	GET	/channels/{channel.id}/threads/search	Search Threads
+resources_channel	POST	/channels/{channel.id}/messages/{message.id}/threads	Create Thread from Message
+resources_channel	POST	/channels/{channel.id}/threads	Create Thread
+resources_channel	POST	/channels/{channel.id}/post-data	Get Channel Post Data
+resources_channel	GET	/channels/{channel.id}/thread-members	List Thread Members
+resources_channel	GET	/channels/{channel.id}/thread-members/{user.id}	Get Thread Member
+resources_channel	PUT	/channels/{channel.id}/thread-members/@me	Join Thread
+resources_channel	PUT	/channels/{channel.id}/thread-members/{user.id}	Add Thread Member
+resources_channel	PATCH	/channels/{channel.id}/thread-members/@me/settings	Modify Thread Settings
+resources_channel	DELETE	/channels/{channel.id}/thread-members/@me	Leave Thread
+resources_channel	DELETE	/channels/{channel.id}/thread-members/{user.id}	Remove Thread Member
+resources_channel	POST	/channels/{channel.id}/tags	Create Channel Tag
+resources_channel	PUT	/channels/{channel.id}/tags/{forum_tag.id}	Modify Channel Tag
+resources_channel	DELETE	/channels/{channel.id}/tags/{forum_tag.id}	Delete Channel Tag
+resources_channel	GET	/channels/{channel.id}/linked-accounts	Get Channel Linked Accounts
+resources_channel	DELETE	/channels/{channel.id}/linked-lobby	Remove Lobby Link
+resources_checkpoint	GET	/checkpoint	Get Checkpoint
+resources_checkpoint	POST	/checkpoint/loot	Claim Checkpoint Avatar Decoration
+resources_collectibles	GET	/collectibles-categories	List Collectibles Categories
+resources_collectibles	GET	/collectibles-categories/v2	List Collectibles Categories V2
+resources_collectibles	GET	/collectibles-shop	Get Collectibles Shop
+resources_collectibles	GET	/shop/search	Search Collectibles
+resources_collectibles	GET	/collectibles-products/{sku.id}	Get Collectibles Product
+resources_collectibles	GET	/users/@me/collectibles-purchases	List User Purchased Collectibles
+resources_collectibles	GET	/users/@me/valid-collectibles-gift-recipient	Get Valid Collectibles Gift Recipient
+resources_collectibles	GET	/users/@me/valid-collectibles-gift-recipients-batch	Get Valid Collectibles Gift Recipients Batch
+resources_collectibles	PUT	/users/@me/claim-premium-collectibles-product	Claim Premium Collectibles Product
+resources_collectibles	PUT	/users/@me/claim-reward-category-product	Claim Reward Category Product
+resources_collectibles	GET	/users/@me/collectibles-marketing	Get Collectibles Marketing
+resources_collectibles	GET	/collectibles-shop-tab-layouts/{collectibles_shop_tab}	Get Collectibles Shop Tab Layout
+resources_connected-accounts	GET	/connections/{connection.type}/authorize	Authorize User Connection
+resources_connected-accounts	POST	/connections/{connection.type}/callback	Create User Connection Callback
+resources_connected-accounts	PUT	/users/@me/connections/contacts/{connection.id}	Create Contact Sync Connection
+resources_connected-accounts	PUT	/users/@me/connections/contacts/{connection.id}/external-friend-list-entries	Update External Friend List Entries
+resources_connected-accounts	GET	/users/@me/connections/contacts/{connection.id}/external-friend-list-entries/settings	Contact Sync Settings
+resources_connected-accounts	POST	/users/@me/connections/domain/{connection.id}	Create Domain Connection
+resources_connected-accounts	GET	/users/@me/connections	List User Connections
+resources_connected-accounts	GET	/users/@me/connections/{connection.type}/{connection.id}/access-token	Get User Connection Access Token
+resources_connected-accounts	GET	/users/@me/connections/reddit/{connection.id}/subreddits	List User Connection Subreddits
+resources_connected-accounts	POST	/users/@me/connections/{connection.type}/{connection.id}/refresh	Refresh User Connection
+resources_connected-accounts	PATCH	/users/@me/connections/{connection.type}/{connection.id}	Modify User Connection
+resources_connected-accounts	DELETE	/users/@me/connections/{connection.type}/{connection.id}	Delete User Connection
+resources_connected-accounts	GET	/users/@me/linked-connections	List User Linked Connections
+resources_connected-accounts	POST	/consoles/connect-request	Create Console Connection
+resources_connected-accounts	DELETE	/consoles/connect-request/{nonce}	Cancel Console Connection Request
+resources_connected-accounts	GET	/consoles/{connection.type}/devices	List Console Devices
+resources_connected-accounts	POST	/consoles/{connection.type}/devices/{device.id}/commands	Send Console Command
+resources_connected-accounts	DELETE	/consoles/{connection.type}/devices/{device.id}/commands/{command_id}	Cancel Console Command
+resources_directory-entry	GET	/channels/{channel.id}/directory-entries/counts	Get Directory Counts
+resources_directory-entry	GET	/channels/{channel.id}/directory-entries	List Directory Entries
+resources_directory-entry	GET	/channels/{channel.id}/directory-entries/list	List Partial Directory Entries
+resources_directory-entry	GET	/channels/{channel.id}/directory-entries/search	Search Directory Entries
+resources_directory-entry	GET	/channels/{channel.id}/directory-entry/{entity.id}	Get Directory Entry
+resources_directory-entry	POST	/channels/{channel.id}/directory-entry/{entity.id}	Create Directory Entry
+resources_directory-entry	PATCH	/channels/{channel.id}/directory-entry/{entity.id}	Modify Directory Entry
+resources_directory-entry	DELETE	/channels/{channel.id}/directory-entry/{entity.id}	Delete Directory Entry
+resources_directory-entry	GET	/guilds/{guild.id}/directory-entries/broadcast	Get Directory Broadcast Info
+resources_discovery	GET	/discoverable-guilds	List Discoverable Guilds
+resources_discovery	GET	/discoverable-guilds/search	Search Discoverable Guilds
+resources_discovery	GET	/discovery/search	Search Published Guilds
+resources_discovery	GET	/discovery/{guild.id}	Get Discovery Slug
+resources_discovery	GET	/discovery/categories	List Discovery Categories
+resources_discovery	GET	/discovery/valid-term	Validate Discovery Search Term
+resources_discovery	GET	/guilds/{guild.id}/discovery-requirements	Get Guild Discovery Requirements
+resources_discovery	GET	/guilds/{guild.id}/discovery-metadata	Get Guild Discovery Metadata
+resources_discovery	PATCH	/guilds/{guild.id}/discovery-metadata	Modify Guild Discovery Metadata
+resources_discovery	PUT	/guilds/{guild.id}/discovery-categories/{discovery_category.id}	Add Guild Discovery Subcategory
+resources_discovery	DELETE	/guilds/{guild.id}/discovery-categories/{discovery_category.id}	Remove Guild Discovery Subcategory
+resources_discovery	GET	/guilds/{guild.id}/profile	Get Guild Profile
+resources_discovery	PATCH	/guilds/{guild.id}/profile	Modify Guild Profile
+resources_emoji	GET	/guilds/{guild.id}/emojis	List Guild Emojis
+resources_emoji	GET	/guilds/{guild.id}/emojis/{emoji.id}	Get Guild Emoji
+resources_emoji	GET	/guilds/{guild.id}/top-emojis	List Guild Top Emojis
+resources_emoji	GET	/emojis/{emoji.id}/guild	Get Emoji Guild
+resources_emoji	GET	/emojis/{emoji.id}/source	Get Emoji Source
+resources_emoji	POST	/guilds/{guild.id}/emojis	Create Guild Emoji
+resources_emoji	PATCH	/guilds/{guild.id}/emojis/{emoji.id}	Modify Guild Emoji
+resources_emoji	DELETE	/guilds/{guild.id}/emojis/{emoji.id}	Delete Guild Emoji
+resources_emoji	GET	/applications/{application.id}/emojis	List Application Emojis
+resources_emoji	GET	/applications/{application.id}/emojis/{emoji.id}	Get Application Emoji
+resources_emoji	POST	/applications/{application.id}/emojis	Create Application Emoji
+resources_emoji	PATCH	/applications/{application.id}/emojis/{emoji.id}	Modify Application Emoji
+resources_emoji	DELETE	/applications/{application.id}/emojis/{emoji.id}	Delete Application Emoji
+resources_entitlement	GET	/users/@me/entitlements	List User Entitlements
+resources_entitlement	GET	/users/@me/entitlements/gifts	List User Giftable Entitlements
+resources_entitlement	GET	/guilds/{guild.id}/entitlements	List Guild Entitlements
+resources_entitlement	GET	/applications/{application.id}/entitlements	List Application Entitlements
+resources_entitlement	GET	/users/@me/applications/{application.id}/entitlements	List User Application Entitlements
+resources_entitlement	GET	/applications/{application.id}/entitlements/{entitlement.id}	Get Application Entitlement
+resources_entitlement	POST	/applications/{application.id}/entitlements	Create Application Entitlement
+resources_entitlement	POST	/applications/{application.id}/entitlements/{entitlement.id}/consume	Consume Application Entitlement
+resources_entitlement	DELETE	/applications/{application.id}/entitlements/{entitlement.id}	Delete Application Entitlement
+resources_entitlement	GET	/entitlements/gift-codes/{gift_code.code}	Get Gift Code
+resources_entitlement	POST	/entitlements/gift-codes/{gift_code.code}/redeem	Redeem Gift Code
+resources_entitlement	GET	/users/@me/entitlements/gift-codes	List User Gift Codes
+resources_entitlement	POST	/users/@me/entitlements/gift-codes	Create User Gift Code
+resources_entitlement	DELETE	/users/@me/entitlements/gift-codes/{gift_code.code}	Revoke User Gift Code
+resources_entitlement	GET	/applications/{application.id}/gift-code-batches	List Application Gift Code Batches
+resources_entitlement	POST	/applications/{application.id}/gift-code-batches	Create Application Gift Code Batch
+resources_entitlement	GET	/applications/{application.id}/gift-code-batches/{gift_code_batch.id}	Get Application Gift Code Batch
+resources_family-center	GET	/family-center/@me	Get Family Center Overview
+resources_family-center	GET	/family-center/@me/link-code	Get Link Code
+resources_family-center	GET	/users/@me/linked-users	Get Linked Users
+resources_family-center	POST	/users/@me/linked-users	Create Linked User Request
+resources_family-center	PATCH	/users/@me/linked-users	Modify Linked User
+resources_family-center	DELETE	/users/@me/linked-users	Remove Linked User
+resources_game-invite	POST	/game-invite/@me	Create Game Invite
+resources_game-invite	DELETE	/game-invite/@me/{game_invite.invite_id}	Delete Game Invite
+resources_game-invite	DELETE	/game-invite/@me	Delete Game Invites
+resources_game	GET	/applications/{application.id}/game-claims	List Application Game Claims
+resources_game	GET	/applications/{application.id}/game-claims/{game_claim.id}	Get Application Game Claim
+resources_game	PUT	/applications/{application.id}/game-claims/{game.id}	Create Application Game Claim
+resources_game	PATCH	/applications/{application.id}/game-claims/{game_claim.id}	Modify Application Game Claim
+resources_game	DELETE	/applications/{application.id}/game-claims/{game_claim.id}	Delete Application Game Claim
+resources_game	GET	/applications/non-games/detectable	List Detectable Non Game Applications
+resources_game	GET	/games/detectable	List Detectable Games
+resources_game	GET	/games/detectable/exclusions	List Detectable Game Exclusions
+resources_game	GET	/games	List Games
+resources_game	GET	/games/{game.id}	Get Game
+resources_game	GET	/games/{game.id}/announcements	List Game Announcements
+resources_guild-analytics	GET	/guilds/{guild.id}/analytics/growth-activation/overview	List Guild Growth Activation Overview
+resources_guild-analytics	GET	/guilds/{guild.id}/analytics/growth-activation/joins	List Guild Growth Activation Joins
+resources_guild-analytics	GET	/guilds/{guild.id}/analytics/growth-activation/joins-by-invite-link	List Guild Growth Activation Joins by Invite
+resources_guild-analytics	GET	/guilds/{guild.id}/analytics/growth-activation/joins-by-referrer	List Guild Growth Activation Joins by Referrer
+resources_guild-analytics	GET	/guilds/{guild.id}/analytics/growth-activation/joins-by-source	List Guild Growth Activation Joins by Sources
+resources_guild-analytics	GET	/guilds/{guild.id}/analytics/growth-activation/leavers	List Guild Growth Activation Leavers
+resources_guild-analytics	GET	/guilds/{guild.id}/analytics/growth-activation/activation	List Guild Growth Activation Percentages
+resources_guild-analytics	GET	/guilds/{guild.id}/analytics/growth-activation/retention	List Guild Growth Activation Retention
+resources_guild-analytics	GET	/guilds/{guild.id}/analytics/growth-activation/membership	List Guild Growth Activation Membership
+resources_guild-analytics	GET	/guilds/{guild.id}/analytics/engagement/base	List Guild Engagement Base
+resources_guild-analytics	GET	/guilds/{guild.id}/analytics/engagement/overview	List Guild Engagement Overview
+resources_guild-analytics	GET	/guilds/{guild.id}/analytics/engagement/muters	List Guild Engagement Muters
+resources_guild-analytics	GET	/guilds/{guild.id}/analytics/engagement/pruneable-members	List Guild Engagement Pruneable Members
+resources_guild-analytics	GET	/guilds/{guild.id}/analytics/engagement/text-channels	List Guild Engagement Text Channels
+resources_guild-analytics	GET	/guilds/{guild.id}/analytics/engagement/voice-channels	List Guild Engagement Voice Channels
+resources_guild-analytics	GET	/guilds/{guild.id}/analytics/audience/new-members-by-discord-tenure	List Guild Audience New Members by Discord Tenure
+resources_guild-analytics	GET	/guilds/{guild.id}/analytics/audience/participators-by-guild-tenure	List Guild Audience Participators by Guild Tenure
+resources_guild-analytics	GET	/guilds/{guild.id}/analytics/audience/participators-by-platform	List Guild Audience Participators by Platform
+resources_guild-analytics	GET	/guilds/{guild.id}/analytics/audience/participators-by-reg-country	List Guild Audience Participators by Registration Country
+resources_guild-analytics	GET	/guilds/{guild.id}/analytics/channel-following/overview	List Guild Channel Following Overview
+resources_guild-analytics	GET	/guilds/{guild.id}/analytics/channel-following/announcements-by-channel	List Guild Channel Following by Channel
+resources_guild-analytics	GET	/guilds/{guild.id}/analytics/channel-following/reach	List Guild Channel Following Reach
+resources_guild-analytics	GET	/guilds/{guild.id}/analytics/channel-following/following-guild-size	List Guild Channel Following Guild Size
+resources_guild-analytics	GET	/guilds/{guild.id}/analytics/channel-following/following-guild-size-by-channel	List Guild Channel Following Guild Size by Channel
+resources_guild-analytics	GET	/guilds/{guild.id}/analytics/welcome-screen/funnel	List Guild Welcome Screen Funnel
+resources_guild-analytics	GET	/guilds/{guild.id}/analytics/welcome-screen/users	List Guild Welcome Screen Users
+resources_guild-scheduled-event	GET	/users/@me/scheduled-events	List User Guild Scheduled Events
+resources_guild-scheduled-event	GET	/guilds/{guild.id}/scheduled-events	List Guild Scheduled Events
+resources_guild-scheduled-event	GET	/guilds/{guild.id}/scheduled-events/{guild_scheduled_event.id}	Get Guild Scheduled Event
+resources_guild-scheduled-event	POST	/guilds/{guild.id}/scheduled-events	Create Guild Scheduled Event
+resources_guild-scheduled-event	PATCH	/guilds/{guild.id}/scheduled-events/{guild_scheduled_event.id}	Modify Guild Scheduled Event
+resources_guild-scheduled-event	DELETE	/guilds/{guild.id}/scheduled-events/{guild_scheduled_event.id}	Delete Guild Scheduled Event
+resources_guild-scheduled-event	POST	/guilds/{guild.id}/scheduled-events/{guild_scheduled_event.id}/exceptions	Create Guild Scheduled Event Exception
+resources_guild-scheduled-event	PATCH	/guilds/{guild.id}/scheduled-events/{guild_scheduled_event.id}/exceptions/{guild_scheduled_event_exception.id}	Modify Guild Scheduled Event Exception
+resources_guild-scheduled-event	DELETE	/guilds/{guild.id}/scheduled-events/{guild_scheduled_event.id}/exceptions/{guild_scheduled_event_exception.id}	Delete Guild Scheduled Event Exception
+resources_guild-scheduled-event	GET	/guilds/{guild.id}/scheduled-events/{guild_scheduled_event.id}/users/counts	Get Guild Scheduled Event User Count
+resources_guild-scheduled-event	GET	/guilds/{guild.id}/scheduled-events/{guild_scheduled_event.id}/users	List Guild Scheduled Event Users
+resources_guild-scheduled-event	PUT	/guilds/{guild.id}/scheduled-events/{guild_scheduled_event.id}/users/@me	Create Guild Scheduled Event User
+resources_guild-scheduled-event	DELETE	/guilds/{guild.id}/scheduled-events/{guild_scheduled_event.id}/users/@me	Delete Guild Scheduled Event User
+resources_guild-scheduled-event	GET	/guilds/{guild.id}/scheduled-events/{guild_scheduled_event.id}/{guild_scheduled_event_exception.id}/users	List Guild Scheduled Event Exception Users
+resources_guild-scheduled-event	PUT	/guilds/{guild.id}/scheduled-events/{guild_scheduled_event.id}/{guild_scheduled_event_exception.id}/users/@me	Create Guild Scheduled Event Exception User
+resources_guild-scheduled-event	DELETE	/guilds/{guild.id}/scheduled-events/{guild_scheduled_event.id}/{guild_scheduled_event_exception.id}/users/@me	Delete Guild Scheduled Event Exception User
+resources_guild-template	GET	/guilds/templates/{template.code}	Get Guild Template
+resources_guild-template	POST	/guilds/templates/{template.code}	Use Guild Template
+resources_guild-template	GET	/guilds/{guild.id}/templates	List Guild Templates
+resources_guild-template	POST	/guilds/{guild.id}/templates	Create Guild Template
+resources_guild-template	PUT	/guilds/{guild.id}/templates/{template.code}	Sync Guild Template
+resources_guild-template	PATCH	/guilds/{guild.id}/templates/{template.code}	Modify Guild Template
+resources_guild-template	DELETE	/guilds/{guild.id}/templates/{template.code}	Delete Guild Template
+resources_guild	GET	/users/@me/guilds	List User Guilds
+resources_guild	GET	/users/@me/join-request-guilds	List Join Request Guilds
+resources_guild	DELETE	/users/@me/guilds/{guild.id}	Leave Guild
+resources_guild	POST	/guilds	Create Guild
+resources_guild	GET	/guilds/{guild.id}	Get Guild
+resources_guild	GET	/guilds/{guild.id}/basic	Get Guild Basic
+resources_guild	GET	/guilds/{guild.id}/preview	Get Guild Preview
+resources_guild	PATCH	/guilds/{guild.id}	Modify Guild
+resources_guild	POST	/guilds/{guild.id}/mfa	Modify Guild MFA Level
+resources_guild	PUT	/guilds/{guild.id}/pincode	Get Guild Ownership Transfer Code
+resources_guild	DELETE	/guilds/{guild.id}	Delete Guild
+resources_guild	GET	/guilds/{guild.id}/members	List Guild Members
+resources_guild	GET	/guilds/{guild.id}/members/search	Query Guild Members
+resources_guild	POST	/guilds/{guild.id}/members-search	Search Guild Members
+resources_guild	POST	/guilds/{guild.id}/members/supplemental	List Guild Members Supplemental
+resources_guild	GET	/guilds/{guild.id}/members/unusual-dm-activity	List Guild Members With Unusual DM Activity
+resources_guild	GET	/users/@me/guilds/{guild.id}/member	Get Current Guild Member
+resources_guild	GET	/guilds/{guild.id}/members/{user.id}	Get Guild Member
+resources_guild	PUT	/guilds/{guild.id}/members/@me	Join Guild
+resources_guild	PUT	/guilds/{guild.id}/members/{user.id}	Add Guild Member
+resources_guild	PATCH	/guilds/{guild.id}/members/{user.id}	Modify Guild Member
+resources_guild	PATCH	/guilds/{guild.id}/members/@me	Modify Current Guild Member
+resources_guild	PATCH	/guilds/{guild.id}/members/@me/nick	Modify Current Guild Member Nick
+resources_guild	PATCH	/guilds/{guild.id}/profile/@me	Modify Guild Member Profile
+resources_guild	PUT	/guilds/{guild.id}/members/{user.id}/roles/{role.id}	Add Guild Member Role
+resources_guild	DELETE	/guilds/{guild.id}/members/{user.id}/roles/{role.id}	Remove Guild Member Role
+resources_guild	DELETE	/guilds/{guild.id}/members/{user.id}	Remove Guild Member
+resources_guild	POST	/users/@me/guilds/{guild.id}/member/ack-dm-upsell-settings	Acknowledge DM Settings Upsell Modal
+resources_guild	GET	/guilds/{guild.id}/bans	List Guild Bans
+resources_guild	GET	/guilds/{guild.id}/bans/search	Search Guild Bans
+resources_guild	GET	/guilds/{guild.id}/bans/{user.id}	Get Guild Ban
+resources_guild	PUT	/guilds/{guild.id}/bans/{user.id}	Create Guild Ban
+resources_guild	POST	/guilds/{guild.id}/bulk-ban	Bulk Guild Ban
+resources_guild	POST	/guilds/{guild.id}/bulk-ban/v2	Bulk Guild Ban V2
+resources_guild	DELETE	/guilds/{guild.id}/bans/{user.id}	Delete Guild Ban
+resources_guild	GET	/guilds/{guild.id}/roles	List Guild Roles
+resources_guild	GET	/guilds/{guild.id}/roles/{role.id}	Get Guild Role
+resources_guild	GET	/guilds/{guild.id}/roles/member-counts	Get Guild Role Member Counts
+resources_guild	GET	/guilds/{guild.id}/roles/{role.id}/member-ids	List Guild Role Members
+resources_guild	PATCH	/guilds/{guild.id}/roles/{role.id}/members	Add Guild Role Members
+resources_guild	GET	/guilds/{guild.id}/roles/connections-configurations	List Guild Role Connections Configurations
+resources_guild	GET	/guilds/{guild.id}/roles/{role.id}/connections/configuration	Get Guild Role Connection Configuration
+resources_guild	PUT	/guilds/{guild.id}/roles/{role.id}/connections/configuration	Modify Guild Role Connection Configuration
+resources_guild	GET	/guilds/{guild.id}/roles/{role.id}/connections/eligibility	Get Guild Role Connection Eligibility
+resources_guild	PUT	/guilds/{guild.id}/roles/{role.id}/connections/assign	Assign Guild Role Connection
+resources_guild	POST	/guilds/{guild.id}/roles/{role.id}/connections/unassign	Unassign Guild Role Connection
+resources_guild	POST	/guilds/{guild.id}/roles	Create Guild Role
+resources_guild	PATCH	/guilds/{guild.id}/roles	Modify Guild Role Positions
+resources_guild	PATCH	/guilds/{guild.id}/roles/{role.id}	Modify Guild Role
+resources_guild	DELETE	/guilds/{guild.id}/roles/{role.id}	Delete Guild Role
+resources_guild	GET	/guilds/{guild.id}/prune	Get Guild Prune
+resources_guild	POST	/guilds/{guild.id}/prune	Prune Guild
+resources_guild	GET	/guilds/{guild.id}/widget	Get Guild Widget Settings
+resources_guild	PATCH	/guilds/{guild.id}/widget	Modify Guild Widget
+resources_guild	GET	/guilds/{guild.id}/widget.json	Get Guild Widget
+resources_guild	GET	/guilds/{guild.id}/widget.png	Get Guild Widget Image
+resources_guild	GET	/guilds/{guild.id}/vanity-url	Get Guild Vanity Invite
+resources_guild	PATCH	/guilds/{guild.id}/vanity-url	Modify Guild Vanity Invite
+resources_guild	GET	/guilds/{guild.id}/member-verification	Get Guild Member Verification
+resources_guild	PATCH	/guilds/{guild.id}/member-verification	Modify Guild Member Verification
+resources_guild	GET	/guilds/{guild.id}/requests	List Guild Join Requests
+resources_guild	GET	/join-requests/{guild_join_request.id}	Get Guild Join Request
+resources_guild	GET	/guilds/{guild.id}/requests/@me	Get Current User Guild Join Request
+resources_guild	GET	/guilds/{guild.id}/requests/@me/cooldown	Get Guild Join Request Cooldown
+resources_guild	PUT	/guilds/{guild.id}/requests/@me	Create Guild Join Request
+resources_guild	POST	/guilds/{guild.id}/requests/@me	Reset Guild Join Request
+resources_guild	POST	/guilds/{guild.id}/requests/{guild_join_request.id}/ack	Acknowledge Guild Join Request
+resources_guild	DELETE	/guilds/{guild.id}/requests/@me	Delete Guild Join Request
+resources_guild	POST	/join-requests/{guild_join_request.id}/interview	Create Guild Join Request Interview
+resources_guild	PATCH	/guilds/{guild.id}/requests/{guild_join_request.id}	Action Guild Join Request
+resources_guild	PATCH	/guilds/{guild.id}/requests/id/{guild_join_request.id}	Action Guild Join Request by ID
+resources_guild	PATCH	/guilds/{guild.id}/requests	Bulk Action Guild Join Requests
+resources_guild	GET	/guilds/{guild.id}/requests/users/{user.id}	List User Guild Join Requests
+resources_guild	GET	/guilds/{guild.id}/welcome-screen	Get Guild Welcome Screen
+resources_guild	PATCH	/guilds/{guild.id}/welcome-screen	Modify Guild Welcome Screen
+resources_guild	GET	/guilds/{guild.id}/onboarding	Get Guild Onboarding
+resources_guild	PUT	/guilds/{guild.id}/onboarding	Modify Guild Onboarding
+resources_guild	GET	/guilds/{guild.id}/onboarding/allowed-applications	List Guild Onboarding Allowed Applications
+resources_guild	POST	/guilds/{guild.id}/onboarding-responses	Create Guild Onboarding Responses
+resources_guild	PUT	/guilds/{guild.id}/onboarding-responses	Modify Guild Onboarding Responses
+resources_guild	GET	/guilds/{guild.id}/new-member-welcome	Get Guild New Member Welcome
+resources_guild	PUT	/guilds/{guild.id}/new-member-welcome	Modify Guild New Member Welcome
+resources_guild	PATCH	/guilds/{guild.id}/new-member-actions/{channel.id}	Modify Guild New Member Action
+resources_guild	PUT	/guilds/{guild.id}/resource-channels/{channel.id}	Modify Guild Resource Channel
+resources_guild	GET	/guilds/{guild.id}/new-member-actions	Get Guild New Member Actions
+resources_guild	POST	/guilds/{guild.id}/new-member-action/{channel.id}	Complete Guild New Member Action
+resources_guild	GET	/guilds/{guild.id}/top-games	List Guild Top Games
+resources_guild	GET	/guilds/{guild.id}/premium/subscriptions	List Premium Guild Subscriptions
+resources_guild	PUT	/guilds/{guild.id}/premium/subscriptions	Create Premium Guild Subscriptions
+resources_guild	DELETE	/guilds/{guild.id}/premium/subscriptions/{premium_guild_subscription.id}	Delete Premium Guild Subscription
+resources_guild	GET	/guilds/{guild.id}/powerups	List Guild Powerups
+resources_guild	POST	/guilds/{guild.id}/skus/{sku.id}	Add Guild Powerup
+resources_guild	PATCH	/guilds/{guild.id}/entitlements/{entitlement.id}	Modify Guild Powerup
+resources_guild	DELETE	/guilds/{guild.id}/skus/{sku.id}	Remove Guild Powerup
+resources_guild	GET	/guilds/{guild.id}/game-servers	List Guild Game Servers
+resources_guild	GET	/guilds/{guild.id}/game-server-regions	List Guild Game Server Regions
+resources_guild	POST	/guilds/{guild.id}/game-servers/{game_server.id}/wake	Wake Guild Game Server
+resources_guild	GET	/guilds/{guild.id}/admin-server-eligibility	Get Admin Community Eligibility
+resources_guild	POST	/guilds/{guild.id}/join-admin-server	Join Admin Community
+resources_guild	POST	/guilds/{guild.id}/migrate-pin-permission	Migrate Pin Permission
+resources_guild	POST	/guilds/{guild.id}/migrate-bypass-slowmode-permission	Migrate Bypass Slowmode Permission
+resources_guild	POST	/guilds/automations/email-domain-lookup	Query Student Hubs
+resources_guild	POST	/guilds/automations/email-domain-lookup/verify-code	Join Student Hub
+resources_guild	POST	/hub-waitlist/signup	Join Student Hub Waitlist
+resources_guild	GET	/guilds/{guild.id}/role-subscriptions/settings	Get Guild Role Subscriptions Settings
+resources_guild	PATCH	/guilds/{guild.id}/role-subscriptions/settings	Modify Guild Role Subscriptions Settings
+resources_guild	POST	/guilds/{guild.id}/role-subscriptions/group-listings	Create Guild Role Subscription Group Listing
+resources_guild	GET	/guilds/{guild.id}/role-subscriptions/group-listings/{subscription_group_listing.id}	Get Guild Role Subscription Group Listing
+resources_guild	GET	/guilds/{guild.id}/role-subscriptions/group-listings	List Guild Role Subscription Group Listings
+resources_guild	PATCH	/guilds/{guild.id}/role-subscriptions/group-listings/{subscription_group_listing.id}	Modify Guild Role Subscription Group Listing
+resources_guild	DELETE	/guilds/{guild.id}/role-subscriptions/group-listings/{subscription_group_listing.id}	Delete Guild Role Subscription Group Listing
+resources_guild	POST	/guilds/{guild.id}/role-subscriptions/group-listings/{subscription_group_listing.id}/subscription-listings	Create Guild Role Subscription Listing
+resources_guild	PATCH	/guilds/{guild.id}/role-subscriptions/group-listings/{subscription_group_listing.id}/subscription-listings/{subscription_listing.id}	Modify Guild Role Subscription Listing
+resources_guild	DELETE	/guilds/{guild.id}/role-subscriptions/group-listings/{subscription_group_listing.id}/subscription-listings/{subscription_listing.id}	Delete Guild Role Subscription Listing
+resources_guild	POST	/guilds/{guild.id}/role-subscriptions/group-listings/{subscription_group_listing.id}/subscription-listings/{subscription_listing.id}/archive	Archive Guild Role Subscription Listing
+resources_guild	GET	/guilds/{guild.id}/role-subscriptions/trials	List Guild Role Subscription Trials
+resources_guild	PATCH	/guilds/{guild.id}/role-subscriptions/subscription-listings/{subscription_listing.id}/trial	Modify Guild Role Subscription Listing Trial
+resources_guild	GET	/guilds/{guild.id}/role-subscriptions/templates	List Guild Role Subscription Listing Templates
+resources_guild	GET	/guilds/{guild.id}/role-subscriptions/subscription-listings/{subscription_listing.id}/trial/{subscription_trial.id}/eligibility	Get Guild Role Subscription Listing Trial Eligibility
+resources_guild	GET	/guilds/{guild.id}/creator-monetization/requirements	Get Creator Monetization Eligibility
+resources_guild	POST	/guilds/{guild.id}/creator-monetization/enable-requests	Create Creator Monetization Enable Request
+resources_guild	POST	/guilds/{guild.id}/creator-monetization/enable-requests/{creator_monetization_request.id}/accept-terms	Accept Creator Monetization Enable Request Terms
+resources_guild	POST	/guilds/{guild.id}/creator-monetization/accept-terms	Accept Creator Monetization Terms
+resources_guild	GET	/guilds/{guild.id}/creator-monetization/restrictions	Get Creator Monetization Restrictions
+resources_guild	GET	/guilds/{guild.id}/creator-monetization/marketing/onboarding	Get Creator Monetization Marketing Onboarding
+resources_guild	POST	/guilds/{guild.id}/creator-monetization/ownership-transfer/onboarding	Update Creator Monetization Team
+resources_guild	POST	/guilds/{guild.id}/creator-monetization/accept-new-terms-demonetized	Accept Creator Monetization New Terms Demonetized
+resources_guild	POST	/guilds/{guild.id}/creator-monetization/remove-monetization	Remove Creator Monetization
+resources_guild	POST	/guilds/{guild.id}/products	Create Guild Product Listing
+resources_guild	GET	/guilds/{guild.id}/products/listings	List Guild Product Listings
+resources_guild	GET	/guilds/{guild.id}/products/listings/{product_listing.id}	Get Guild Product Listing
+resources_guild	PATCH	/guilds/{guild.id}/products/listings/{product_listing.id}	Modify Guild Product Listing
+resources_guild	DELETE	/guilds/{guild.id}/products/listings/{product_listing.id}	Delete Guild Product Listing
+resources_guild	POST	/guilds/{guild.id}/products/listings/{product_listing.id}/attachments/{attachment.id}/download	Get Guild Product Listing Attachment URL
+resources_integration	GET	/guilds/{guild.id}/integrations	List Guild Integrations
+resources_integration	POST	/guilds/{guild.id}/integrations	Create Guild Integration
+resources_integration	POST	/guilds/{guild.id}/integrations/{integration.id}/sync	Sync Guild Integration
+resources_integration	PATCH	/guilds/{guild.id}/integrations/{integration.id}	Modify Guild Integration
+resources_integration	DELETE	/guilds/{guild.id}/integrations/{integration.id}	Delete Guild Integration
+resources_integration	POST	/guilds/{guild.id}/migrate-command-scope	Migrate Guild Command Scope
+resources_integration	GET	/users/@me/guilds/integration-application-ids	Get Guild Integration Application IDs
+resources_integration	GET	/channels/{channel.id}/integrations	List Channel Integrations
+resources_integration	DELETE	/channels/{channel.id}/integrations/{integration.id}	Delete Channel Integration
+resources_integration	POST	/integrations/{integration.id}/join	Join Integration Guild
+resources_integration	GET	/gifs/trending-search	List Trending GIF Search Terms
+resources_integration	GET	/gifs/suggest	List Suggested GIF Search Terms
+resources_integration	GET	/gifs/search	Search GIFs
+resources_integration	GET	/gifs/trending	List Trending GIF Categories
+resources_integration	GET	/gifs/trending-gifs	List Trending GIFs
+resources_integration	POST	/gifs/select	Track Selected GIF
+resources_invite	GET	/invites/{invite.code}	Get Invite
+resources_invite	GET	/invites/{invite.code}/friend-members	List Invite Friend Members
+resources_invite	GET	/invites/{invite.code}/target-users	List Invite Target Users
+resources_invite	PUT	/invites/{invite.code}/target-users	Update Invite Target Users
+resources_invite	GET	/invites/{invite.code}/target-users/job-status	Get Invite Target Users Job Status
+resources_invite	POST	/invites/{invite.code}	Accept Invite
+resources_invite	DELETE	/invites/{invite.code}	Delete Invite
+resources_invite	GET	/guilds/{guild.id}/invites	List Guild Invites
+resources_invite	GET	/channels/{channel.id}/invites	List Channel Invites
+resources_invite	POST	/channels/{channel.id}/invites	Create Channel Invite
+resources_invite	GET	/users/@me/invites	List User Invites
+resources_invite	POST	/users/@me/invites	Create User Invite
+resources_invite	DELETE	/users/@me/invites	Revoke User Invites
+resources_lobby	POST	/lobbies	Create Lobby
+resources_lobby	PUT	/lobbies	Join or Create Lobby
+resources_lobby	GET	/lobbies/{lobby.id}	Get Lobby
+resources_lobby	PATCH	/lobbies/{lobby.id}	Modify Lobby
+resources_lobby	DELETE	/lobbies/{lobby.id}	Delete Lobby
+resources_lobby	PUT	/lobbies/{lobby.id}/members/{user.id}	Add Lobby Member
+resources_lobby	DELETE	/lobbies/{lobby.id}/members/{user.id}	Remove Lobby Member
+resources_lobby	DELETE	/lobbies/{lobby.id}/members/@me	Leave Lobby
+resources_lobby	POST	/lobbies/{lobby.id}/members/bulk	Bulk Update Lobby Members
+resources_lobby	POST	/lobbies/{lobby.id}/members/@me/invites	Create Lobby Invite for Current User
+resources_lobby	POST	/lobbies/{lobby.id}/members/{user.id}/invites	Create Lobby Invite
+resources_lobby	PATCH	/lobbies/{lobby.id}/channel-linking	Modify Lobby Linked Channel
+resources_lobby	GET	/lobbies/{lobby.id}/messages	List Lobby Messages
+resources_lobby	POST	/lobbies/{lobby.id}/messages	Create Lobby Message
+resources_lobby	PUT	/lobbies/{lobby.id}/messages/{message.id}/moderation-metadata	Update Lobby Message Moderation Metadata
+resources_message	GET	/channels/{channel.id}/messages	List Messages
+resources_message	GET	/users/{user.id}/messages	List DM Messages
+resources_message	POST	/channels/preload-messages	Preload Messages
+resources_message	GET	/guilds/{guild.id}/messages/search	Search Guild Messages
+resources_message	GET	/channels/{channel.id}/messages/search	Search Channel Messages
+resources_message	POST	/guilds/{guild.id}/messages/search/tabs	Search Guild Messages by Tab
+resources_message	POST	/channels/{channel.id}/messages/search/tabs	Search Channel Messages by Tab
+resources_message	POST	/users/@me/messages/search/tabs	Search User Messages by Tab
+resources_message	GET	/channels/{channel.id}/messages/{message.id}	Get Message
+resources_message	POST	/channels/{channel.id}/messages	Create Message
+resources_message	POST	/users/{user.id}/messages	Create DM Message
+resources_message	POST	/channels/{channel.id}/greet	Create Greet Message
+resources_message	PATCH	/channels/{channel.id}/explicit-media	Scan Explicit Media
+resources_message	PATCH	/messages/explicit-media	Bulk Scan Explicit Media
+resources_message	POST	/attachments/sender-report-false-positive	Report Sent Explicit Content False Positive
+resources_message	POST	/attachments/report-false-positive	Report Explicit Content False Positive
+resources_message	POST	/channels/{channel.id}/messages/{message.id}/crosspost	Crosspost Message
+resources_message	POST	/channels/{channel.id}/messages/{message.id}/hide-guild-feed	Hide Message from Guild Feed
+resources_message	DELETE	/channels/{channel.id}/messages/{message.id}/hide-guild-feed	Unhide Message from Guild Feed
+resources_message	GET	/channels/{channel.id}/messages/{message.id}/reactions/{emoji}	List Reactions
+resources_message	PUT	/channels/{channel.id}/messages/{message.id}/reactions/{emoji}/@me	Create Reaction
+resources_message	DELETE	/channels/{channel.id}/messages/{message.id}/reactions/{emoji}/{reaction_type}/@me	Delete Own Reaction
+resources_message	DELETE	/channels/{channel.id}/messages/{message.id}/reactions/{emoji}/{reaction_type}/{user.id}	Delete Reaction
+resources_message	DELETE	/channels/{channel.id}/messages/{message.id}/reactions/{emoji}	Delete Reaction Emoji
+resources_message	DELETE	/channels/{channel.id}/messages/{message.id}/reactions	Delete All Reactions
+resources_message	GET	/channels/{channel.id}/messages/{message.id}/interaction-data	Get Message Interaction Data
+resources_message	PATCH	/channels/{channel.id}/messages/{message.id}	Edit Message
+resources_message	PATCH	/users/{user.id}/messages/{message.id}	Edit DM Message
+resources_message	DELETE	/channels/{channel.id}/messages/{message.id}	Delete Message
+resources_message	DELETE	/users/{user.id}/messages/{message.id}	Delete DM Message
+resources_message	POST	/channels/{channel.id}/messages/bulk-delete	Bulk Delete Messages
+resources_message	GET	/channels/{channel.id}/messages/pins	List Message Pins
+resources_message	GET	/channels/{channel.id}/pins	List Pinned Messages
+resources_message	PUT	/channels/{channel.id}/messages/pins/{message.id}	Pin Message
+resources_message	DELETE	/channels/{channel.id}/messages/pins/{message.id}	Unpin Message
+resources_message	GET	/channels/{channel.id}/media-post-preview	Get Channel Media Preview
+resources_message	POST	/unfurler/unfurl	Unfurl Embed
+resources_message	POST	/unfurler/embed-urls	Unfurl Embeds
+resources_message	GET	/channels/{channel.id}/polls/{message.id}/answers/{poll_answer.id}	List Poll Answer Voters
+resources_message	POST	/channels/{channel.id}/polls/{message.id}/expire	End Poll
+resources_message	PUT	/channels/{channel.id}/polls/{message.id}/answers/@me	Create Poll Vote
+resources_message	GET	/channels/{channel.id}/summaries	List Conversation Summaries
+resources_message	DELETE	/channels/{channel.id}/summaries/{summary.id}	Delete Conversation Summary
+resources_message	GET	/partner-sdk/users/@me/channels	List User Message Summaries
+resources_message	PUT	/partner-sdk/dms/{user_1.id}/{user_2.id}/messages/{message.id}/moderation-metadata	Update User Message Moderation Metadata
+resources_notification-center	GET	/users/@me/notification-center/items	List Notification Center Items
+resources_notification-center	DELETE	/users/@me/notification-center/items/{notification_center_item.id}	Delete Notification Center Item
+resources_notification-center	POST	/users/@me/notification-center/items/{notification_center_item.id}/ack	Acknowledge Notification Center Item
+resources_notification-center	POST	/users/@me/notification-center/items/bulk-ack	Bulk Acknowledge Notification Center Items
+resources_payment	POST	/billing/verify-purchase-request	Verify Purchase Request
+resources_payment	POST	/store/email/resend-payment-verification	Resend Payment Verification Email
+resources_payment	GET	/users/@me/billing/payments	List Payments
+resources_payment	GET	/users/@me/billing/payments/{payment.id}	Get Payment
+resources_payment	POST	/users/@me/billing/payments/{payment.id}/void	Void Payment
+resources_payment	GET	/users/@me/billing/invoice/breakdown	Get Payment Invoice Breakdown
+resources_premium-referral	GET	/referrals/{referral.id}	Get Premium Referral
+resources_premium-referral	GET	/users/@me/referrals/eligibility	Get Premium Referral Eligibility
+resources_premium-referral	GET	/users/@me/referrals/incentive-eligibility	Get Premium Referral Incentive Eligibility
+resources_premium-referral	POST	/users/@me/referrals/eligible-users	List Premium Referral Eligible Users
+resources_premium-referral	POST	/users/@me/referrals/{user.id}	Create Premium Referral
+resources_presence	GET	/presences	List Presences
+resources_presence	GET	/consoles/xbox/presences	List Presences for Xbox
+resources_presence	POST	/presences	Update Presence
+resources_presence	GET	/activities	List Global Activity Statistics
+resources_presence	GET	/activities/statistics/applications/{application.id}	List Application Activity Statistics
+resources_presence	GET	/users/@me/activities/statistics/applications	List User Application Activity Statistics
+resources_presence	POST	/activities	Update Activity Session
+resources_presence	POST	/users/@me/headless-sessions	Create Headless Session
+resources_presence	POST	/users/@me/headless-sessions/delete	Delete Headless Session
+resources_presence	GET	/users/{user.id}/sessions/{session_id}/activities/{application.id}/metadata	Get Activity Metadata
+resources_presence	GET	/users/{user.id}/sessions/{session_id}/activities/{application.id}/{activity_action_type}	Get Activity Secret
+resources_presence	POST	/users/@me/activities/subscribe	Update Activity Subscriptions
+resources_promotion	GET	/outbound-promotions	List Outbound Promotions
+resources_promotion	GET	/promotions	List Promotions
+resources_promotion	GET	/bogo-promotions	List BOGO Promotions
+resources_promotion	GET	/users/@me/outbound-promotions/codes	List Claimed Promotions
+resources_promotion	POST	/outbound-promotions/{promotion.id}/claim	Claim Promotion
+resources_quests	GET	/quests/@me	List Current User Quests
+resources_quests	GET	/quests/@me/claimed	List Claimed Quests
+resources_quests	GET	/quests/{quest.id}	Get Quest Config
+resources_quests	GET	/quests/{quest.id}/preview	Get Quest Preview
+resources_quests	GET	/quests/decision	Get Quest Placement
+resources_quests	GET	/quests/earned-decision	Get Earned Quest Placement
+resources_quests	GET	/quests/get-decisions	Get Quest Decisions
+resources_quests	GET	/quests/preview	Get Quest Creative Preview
+resources_quests	POST	/quests/{quest.id}/enroll	Accept Quest
+resources_quests	POST	/quests/{quest.id}/claim-reward	Claim Quest Reward
+resources_quests	POST	/quests/creatives/{ad_creative.id}/claim-reward	Claim Quest Creative Reward
+resources_quests	GET	/quests/{quest.id}/reward-code	Get Quest Reward Code
+resources_quests	POST	/quests/{quest.id}/heartbeat	Send Quest Heartbeat
+resources_quests	POST	/quests/{quest.id}/video-progress	Send Quest Video Progress
+resources_quests	POST	/quests/{quest.id}/console/start	Start Console Quest
+resources_quests	POST	/quests/{quest.id}/console/stop	Stop Console Quest
+resources_quests	POST	/quests/{quest.id}/preview/complete	Complete Quest
+resources_quests	DELETE	/quests/{quest.id}/preview/status	Reset Quest
+resources_quests	DELETE	/quests/reset-recent-quest-completions	Reset Recent Quest Completions
+resources_quests	POST	/quests/{quest.id}/dismissible-content/{quest_content_type}/dismiss	Dismiss Quest Content
+resources_quests	DELETE	/quests/{quest.id}/preview/dismissibility	Reset Quest Dismissibility
+resources_relationships	GET	/users/@me/relationships	List Relationships
+resources_relationships	POST	/users/@me/relationships	Send Friend Request
+resources_relationships	PUT	/users/@me/relationships/{user.id}	Create Relationship
+resources_relationships	PUT	/users/@me/relationships/{user.id}/ignore	Ignore User
+resources_relationships	DELETE	/users/@me/relationships/{user.id}/ignore	Unignore User
+resources_relationships	PATCH	/users/@me/relationships/{user.id}	Modify Relationship
+resources_relationships	DELETE	/users/@me/relationships/{user.id}	Remove Relationship
+resources_relationships	DELETE	/users/@me/relationships	Bulk Remove Relationships
+resources_relationships	POST	/users/@me/relationships/bulk	Bulk Add Relationships
+resources_relationships	GET	/users/@me/game-relationships	List Game Relationships
+resources_relationships	POST	/users/@me/game-relationships	Send Game Friend Request
+resources_relationships	PUT	/users/@me/game-relationships/{user.id}	Create Game Relationship
+resources_relationships	PUT	/users/@me/game-relationships/{user.id}/{application.id}	Create Game Relationship by Application
+resources_relationships	DELETE	/users/@me/game-relationships/{user.id}	Remove Game Relationship
+resources_relationships	DELETE	/users/@me/game-relationships/{user.id}/{application.id}	Remove Game Relationship by Application
+resources_relationships	GET	/friend-suggestions	List Friend Suggestions
+resources_relationships	DELETE	/friend-suggestions/{user.id}	Remove Friend Suggestion
+resources_safety-hub	GET	/safety-hub/@me	Get User Safety Hub
+resources_safety-hub	POST	/safety-hub/suspended/@me	Get Suspended User Safety Hub
+resources_safety-hub	PUT	/safety-hub/request-review/{classification.id}	Request Classification Review
+resources_safety-hub	PUT	/safety-hub/suspended/request-review/{classification.id}	Request Classification Review for Suspended User
+resources_safety-hub	POST	/safety-hub/suspended/check-verification	Check Age Verification for Suspended User
+resources_safety-hub	POST	/safety-hub/suspended/request-verification	Request Age Verification for Suspended User
+resources_soundboard	GET	/soundboard-default-sounds	List Default Soundboard Sounds
+resources_soundboard	GET	/guilds/{guild.id}/soundboard-sounds	List Guild Soundboard Sounds
+resources_soundboard	GET	/guilds/{guild.id}/soundboard-sounds/{sound.id}	Get Guild Soundboard Sound
+resources_soundboard	POST	/guilds/{guild.id}/soundboard-sounds	Create Guild Soundboard Sound
+resources_soundboard	PATCH	/guilds/{guild.id}/soundboard-sounds/{sound.id}	Modify Guild Soundboard Sound
+resources_soundboard	DELETE	/guilds/{guild.id}/soundboard-sounds/{sound.id}	Delete Guild Soundboard Sound
+resources_soundboard	GET	/soundboard-sounds/{sound.id}/guild/{guild.id}	Get Soundboard Sound Guild
+resources_soundboard	POST	/channels/{channel.id}/send-soundboard-sound	Send Soundboard Sound
+resources_stage-instance	POST	/stage-instances	Create Stage Instance
+resources_stage-instance	GET	/stage-instances/{channel.id}	Get Stage Instance
+resources_stage-instance	PATCH	/stage-instances/{channel.id}	Modify Stage Instance
+resources_stage-instance	DELETE	/stage-instances/{channel.id}	Delete Stage Instance
+resources_sticker	GET	/sticker-packs	List Sticker Packs
+resources_sticker	GET	/sticker-packs/{sticker_pack.id}	Get Sticker Pack
+resources_sticker	GET	/stickers/{sticker.id}	Get Sticker
+resources_sticker	GET	/stickers/{sticker.id}/guild	Get Sticker Guild
+resources_sticker	GET	/guilds/{guild.id}/stickers	List Guild Stickers
+resources_sticker	GET	/guilds/{guild.id}/stickers/{sticker.id}	Get Guild Sticker
+resources_sticker	POST	/guilds/{guild.id}/stickers	Create Guild Sticker
+resources_sticker	PATCH	/guilds/{guild.id}/stickers/{sticker.id}	Modify Guild Sticker
+resources_sticker	DELETE	/guilds/{guild.id}/stickers/{sticker.id}	Delete Guild Sticker
+resources_store	GET	/applications/{application.id}/skus	List Application SKUs
+resources_store	POST	/store/skus	Create SKU
+resources_store	GET	/store/skus/{sku.id}	Get SKU
+resources_store	PATCH	/store/skus/{sku.id}	Modify SKU
+resources_store	GET	/store/skus/{sku.id}/listings	List SKU Store Listings
+resources_store	POST	/store/listings	Create Store Listing
+resources_store	GET	/store/listings/{store_listing.id}	Get Store Listing
+resources_store	PATCH	/store/listings/{store_listing.id}	Modify Store Listing
+resources_store	DELETE	/store/listings/{store_listing.id}	Delete Store Listing
+resources_store	GET	/store/published-listings/skus	List Application Published Store Listings
+resources_store	GET	/store/published-listings/applications/{application.id}	Get Application Primary Store Listing
+resources_store	GET	/store/published-listings/applications	List Bulk Application Primary Store Listing
+resources_store	GET	/store/published-listings/skus/{sku.id}	Get SKU Published Store Listing
+resources_store	GET	/store/skus/{sku.id}/plans	List Subscription Plans
+resources_store	GET	/store/published-listings/skus/{sku.id}/subscription-plans	List Published Subscription Plans
+resources_store	GET	/store/published-listings/skus/subscription-plans	List Bulk Published Subscription Plans
+resources_store	GET	/subscription-plans/{subscription_plan.id}/subscription-group-listing	Get Subscription Group Listing By Subscription Plan
+resources_store	GET	/store/skus/{sku.id}/purchase	Get SKU Purchase Preview
+resources_store	POST	/store/skus/{sku.id}/purchase	Create SKU Purchase
+resources_store	GET	/store/applications/{application.id}/assets	List Application Store Assets
+resources_store	POST	/store/applications/{application.id}/assets	Create Application Store Asset
+resources_store	DELETE	/store/applications/{application.id}/assets/{asset.id}	Delete Application Store Asset
+resources_store	GET	/store/price-tiers	List Store Price Tiers
+resources_store	GET	/store/price-tiers/{price_tier}	Get Store Price Tier
+resources_store	GET	/store/eulas/{eula.id}	Get EULA
+resources_store	GET	/applications/{application.id}/store-layout	Get Application Store Layout
+resources_store	POST	/applications/{application.id}/storefront/publish	Modify Application Storefront Publish States
+resources_store	GET	/store/consumable/pricing/{sku.id}	Get Consumable SKU Pricing
+resources_store	GET	/users/@me/consumable/hd-streaming	Get HD Streaming Consumable
+resources_store	POST	/users/@me/consumable/hd-streaming	Apply HD Streaming Consumable
+resources_store	GET	/users/@me/consumable/confetti	Get Confetti Consumable
+resources_store	POST	/users/@me/consumable/confetti	Apply Confetti Consumable
+resources_store	GET	/users/@me/virtual-currency/balance	Get Virtual Currency Balance
+resources_store	POST	/virtual-currency/skus/{sku.id}/redeem	Redeem Virtual Currency
+resources_store	GET	/applications/storefront/interactions/premium-button/{store_listing.id}	Get Application Storefront for Premium Button
+resources_store	GET	/storefront/collections/{collection.id}	Get Storefront Collection
+resources_store	GET	/storefront/products/{product.id}	Get Storefront Product
+resources_store	GET	/storefront/products/sku/{sku.id}	Get Storefront Product By SKU ID
+resources_store	GET	/storefront/products/skus	List Storefront Products By SKU ID
+resources_store	GET	/storefront/skus/prices	List Storefront SKU Prices
+resources_store	GET	/partner-sdk/guilds/{guild.id}/application-storefront	Get Guild Application Storefront
+resources_store	GET	/partner-sdk/application/{application.id}/skus	List Social Layer SKUs
+resources_store	POST	/partner-sdk/application/{application.id}/skus	Create Social Layer SKU
+resources_store	GET	/partner-sdk/applications/{application.id}/storefront	Get Application Storefront
+resources_store	PUT	/partner-sdk/applications/{application.id}/storefront	Modify Application Storefront
+resources_store	DELETE	/partner-sdk/applications/{application.id}/storefront	Delete Application Storefront
+resources_store	GET	/partner-sdk/guilds/{guild.id}/application-storefront/skus/{sku.id}	Get Guild Application SKU Storefront
+resources_store	GET	/partner-sdk/applications/{application.id}/storefront/skus/{sku.id}	Get Application SKU Storefront
+resources_store	GET	/partner-sdk/guilds/{guild.id}/application-storefront/announcement	Get Guild Application Storefront Announcement
+resources_store	POST	/partner-sdk/guilds/{guild.id}/application-storefront/skus/{sku.id}/eligibility	Check Social Layer SKU Purchase Eligibility By Guild
+resources_store	POST	/partner-sdk/applications/{application.id}/storefront/skus/{sku.id}/eligibility	Check Social Layer SKU Purchase Eligibility
+resources_store	GET	/partner-sdk/storefront-config	Get Social Layer Storefront Config
+resources_store	GET	/partner-sdk/storefront-eligibility	Get Social Layer Storefront Eligibilities
+resources_subscription	GET	/users/@me/billing/subscriptions	List Subscriptions
+resources_subscription	GET	/users/@me/billing/subscriptions/{subscription.id}	Get Subscription
+resources_subscription	POST	/users/@me/billing/subscriptions	Create Subscription
+resources_subscription	PATCH	/users/@me/billing/subscriptions/{subscription.id}	Modify Subscription
+resources_subscription	DELETE	/users/@me/billing/subscriptions/{subscription.id}	Delete Subscription
+resources_subscription	POST	/users/@me/billing/subscriptions/preview	Create Subscription Preview
+resources_subscription	GET	/users/@me/billing/subscriptions/{subscription.id}/preview	Get Subscription Preview
+resources_subscription	PATCH	/users/@me/billing/subscriptions/{subscription.id}/preview	Modify Subscription Preview
+resources_subscription	GET	/users/@me/billing/subscriptions/{subscription.id}/invoices	List Subscription Invoices
+resources_subscription	POST	/users/@me/billing/subscriptions/{subscription.id}/invoices/{subscription_invoice.id}/pay	Pay Subscription Invoice
+resources_subscription	POST	/users/@me/billing/subscriptions/{subscription.id}/promotion-reward	Claim Subscription Promotion Reward
+resources_subscription	GET	/users/@me/guilds/premium/subscriptions/cooldown	Get Premium Guild Subscription Cooldown
+resources_subscription	GET	/users/@me/guilds/premium/subscriptions	List Applied Premium Guild Subscriptions
+resources_subscription	GET	/users/@me/guilds/premium/subscription-slots	List Premium Guild Subscription Slots
+resources_subscription	POST	/users/@me/guilds/premium/subscription-slots/{premium_guild_subscription_slot.id}/cancel	Cancel Premium Guild Subscription Slot
+resources_subscription	POST	/users/@me/guilds/premium/subscription-slots/{premium_guild_subscription_slot.id}/uncancel	Uncancel Premium Guild Subscription Slot
+resources_team	GET	/teams	List Teams
+resources_team	POST	/teams	Create Team
+resources_team	GET	/teams/{team.id}	Get Team
+resources_team	PATCH	/teams/{team.id}	Modify Team
+resources_team	POST	/teams/{team.id}/delete	Delete Team
+resources_team	POST	/teams/invite/accept	Accept Team Invite
+resources_team	GET	/teams/{team.id}/members	List Team Members
+resources_team	POST	/teams/{team.id}/members	Add Team Member
+resources_team	PATCH	/teams/{team.id}/members/{user.id}	Modify Team Member
+resources_team	DELETE	/teams/{team.id}/members/{user.id}	Remove Team Member
+resources_team	GET	/teams/{team.id}/applications	List Team Applications
+resources_team	POST	/teams/{team.id}/stripe/connect/redirect-url	Get Team Stripe Connect URL
+resources_team	GET	/teams/{team.id}/payouts/onboarding	Get Team Payout Onboarding
+resources_team	GET	/teams/{team.id}/payouts	List Team Payouts
+resources_team	GET	/teams/{team.id}/payouts/{payout.id}/report	Get Team Payout Report
+resources_team	GET	/companies	Search Companies
+resources_team	GET	/company/{company.id}	Get Company
+resources_team	POST	/teams/{team.id}/companies	Create Company
+resources_team	POST	/teams/{team.id}/identity/verification	Create Team Identity Verification
+resources_team	GET	/teams/{team.id}/identity/verification	Get Team Identity Verification
+resources_user-settings-proto	GET	/users/@me/settings-proto/{user_settings_proto_type}	Get User Settings Proto
+resources_user-settings-proto	PATCH	/users/@me/settings-proto/{user_settings_proto_type}	Modify User Settings Proto
+resources_user-settings	GET	/users/@me/settings	Get User Settings
+resources_user-settings	PATCH	/users/@me/settings	Modify User Settings
+resources_user-settings	GET	/users/@me/consent	Get User Consents
+resources_user-settings	POST	/users/@me/consent	Modify User Consents
+resources_user-settings	GET	/users/@me/email-settings	Get Email Settings
+resources_user-settings	PATCH	/users/@me/email-settings	Modify Email Settings
+resources_user-settings	PATCH	/users/@me/notification-settings	Modify Notification Settings
+resources_user-settings	GET	/users/@me/notification-settings/snapshots	List Notification Settings Snapshots
+resources_user-settings	POST	/users/@me/notification-settings/snapshots	Create Notification Settings Snapshot
+resources_user-settings	POST	/users/@me/notification-settings/snapshots/{notification_settings_snapshot.id}/restore-guilds	Restore Notification Settings Snapshot
+resources_user-settings	DELETE	/users/@me/notification-settings/snapshots/{notification_settings_snapshot.id}	Delete Notification Settings Snapshot
+resources_user-settings	PATCH	/users/@me/guilds/{guild.id}/settings	Modify User Guild Settings
+resources_user-settings	PATCH	/users/@me/guilds/settings	Bulk Modify User Guild Settings
+resources_user-settings	PATCH	/users/@me/audio-settings/{audio_context_type}/{user.id}	Modify Audio Settings
+resources_user-settings	GET	/users/@me/video-filters/assets	List Video Filter Assets
+resources_user-settings	POST	/users/@me/video-filters/assets	Create Video Filter Asset
+resources_user-settings	DELETE	/users/@me/video-filters/assets/{video_filter_asset.id}	Delete Video Filter Asset
+resources_user-settings	POST	/users/@me/video-filters/assets/{video_filter_asset.id}/last-used	Mark Video Filter Asset Last Used
+resources_user	GET	/users/@me	Get Current User
+resources_user	PATCH	/users/@me	Modify Current User
+resources_user	PATCH	/users/@me/account	Modify Current User Account
+resources_user	POST	/users/@me/meaningfully-online	Report Meaningfully Online
+resources_user	GET	/users/@me/avatars	List Recent Avatars
+resources_user	DELETE	/users/@me/avatars/{avatar.id}	Delete Recent Avatar
+resources_user	GET	/users/{user.id}	Get User
+resources_user	GET	/users/{user.id}/profile	Get User Profile
+resources_user	PATCH	/users/@me/profile	Modify User Profile
+resources_user	GET	/users/{user.id}/relationships	List Mutual Relationships
+resources_user	POST	/users/@me/mfa/totp/enable	Enable TOTP MFA
+resources_user	POST	/users/@me/mfa/totp/disable	Disable TOTP MFA
+resources_user	POST	/users/@me/mfa/sms/enable	Enable SMS MFA
+resources_user	POST	/users/@me/mfa/sms/disable	Disable SMS MFA
+resources_user	GET	/users/@me/mfa/webauthn/credentials	List WebAuthn Authenticators
+resources_user	POST	/users/@me/mfa/webauthn/credentials	Create WebAuthn Authenticator
+resources_user	PATCH	/users/@me/mfa/webauthn/credentials/{authenticator.id}	Modify WebAuthn Authenticator
+resources_user	DELETE	/users/@me/mfa/webauthn/credentials/{authenticator.id}	Delete WebAuthn Authenticator
+resources_user	POST	/auth/verify/view-backup-codes-challenge	Send Backup Codes Challenge
+resources_user	POST	/users/@me/mfa/codes-verification	Get Backup Codes
+resources_user	POST	/users/@me/disable	Disable User Account
+resources_user	POST	/users/@me/delete	Delete User Account
+resources_user	POST	/users/@me/captcha/verify	Verify User Captcha
+resources_user	PATCH	/users/@me/agreements	Modify User Agreements
+resources_user	GET	/users/@me/pomelo-suggestions	Get Unique Username Suggestions
+resources_user	POST	/users/@me/pomelo-attempt	Get Unique Username Eligibility
+resources_user	POST	/users/@me/pomelo	Create Unique Username
+resources_user	PUT	/users/@me/clan	Set Guild Identity
+resources_user	GET	/users/@me/mentions	List Recent Mentions
+resources_user	DELETE	/users/@me/mentions/{message.id}	Delete Recent Mention
+resources_user	GET	/users/@me/harvest	Get User Harvest
+resources_user	POST	/users/@me/harvest	Create User Harvest
+resources_user	GET	/users/@me/survey	Get User Survey
+resources_user	POST	/users/@me/survey/{survey.id}/seen	Acknowledge User Survey
+resources_user	GET	/users/@me/notes	Get User Notes
+resources_user	GET	/users/@me/notes/{user.id}	Get User Note
+resources_user	PUT	/users/@me/notes/{user.id}	Modify User Note
+resources_user	GET	/users/@me/affinities/users	List User Affinities
+resources_user	GET	/users/@me/affinities/v2/users	List User Affinities v2
+resources_user	GET	/users/@me/affinities/guilds	List Guild Affinities
+resources_user	GET	/users/@me/affinities/channels	List Channel Affinities
+resources_user	GET	/tutorial	Get Tutorial
+resources_user	PUT	/tutorial/indicators/{indicator}	Confirm Tutorial Indicator
+resources_user	POST	/tutorial/indicators/suppress	Suppress Tutorial
+resources_user	POST	/hypesquad/online	Join HypeSquad Online
+resources_user	DELETE	/hypesquad/online	Leave HypeSquad Online
+resources_user	POST	/dev-portal-csat-survey-response	Submit Developer Portal CSAT Survey
+resources_user	GET	/users/@me/premium-usage	Get User Premium Usage
+resources_user	GET	/users/@me/saved-messages	List Saved Messages
+resources_user	PUT	/users/@me/saved-messages/{channel.id}/{message.id}	Save Message
+resources_user	DELETE	/users/@me/saved-messages/{channel.id}/{message.id}	Unsave Message
+resources_user	POST	/age-verification/verify	Verify Age
+resources_user	POST	/users/@me/identity/verification	Create User Identity Verification
+resources_user	GET	/users/@me/identity/verification	Get User Identity Verification
+resources_voice	GET	/voice/regions	List Voice Regions
+resources_voice	GET	/guilds/{guild.id}/regions	List Guild Voice Regions
+resources_voice	PUT	/voice/public-keys	Upload Voice Public Key
+resources_voice	POST	/voice/{user.id}/match-public-key	Verify Voice Public Key
+resources_voice	GET	/guilds/{guild.id}/voice-states/@me	Get Current User Voice State
+resources_voice	GET	/guilds/{guild.id}/voice-states/{user.id}	Get User Voice State
+resources_voice	PATCH	/guilds/{guild.id}/voice-states/@me	Modify Current User Voice State
+resources_voice	PATCH	/guilds/{guild.id}/voice-states/{user.id}	Modify User Voice State
+resources_voice	POST	/channels/{channel.id}/voice-channel-effects	Send Voice Channel Effect
+resources_voice	POST	/channels/{channel.id}/custom-call-sounds	Send Custom Call Sound
+resources_voice	PATCH	/streams/{stream_key}/stream	Modify Stream
+resources_voice	GET	/streams/{stream_key}/preview	Get Stream Preview
+resources_voice	POST	/streams/{stream_key}/preview	Upload Stream Preview
+resources_voice	POST	/streams/{stream_key}/preview/video	Upload Video Stream Preview
+resources_voice	POST	/streams/{stream_key}/notify	Broadcast Stream Notification
+resources_webhook	POST	/channels/{channel.id}/webhooks	Create Webhook
+resources_webhook	GET	/channels/{channel.id}/webhooks	List Channel Webhooks
+resources_webhook	GET	/guilds/{guild.id}/webhooks	List Guild Webhooks
+resources_webhook	GET	/webhooks/{webhook.id}	Get Webhook
+resources_webhook	GET	/webhooks/{webhook.id}/{webhook.token}	Get Webhook with Token
+resources_webhook	PATCH	/webhooks/{webhook.id}	Modify Webhook
+resources_webhook	PATCH	/webhooks/{webhook.id}/{webhook.token}	Modify Webhook with Token
+resources_webhook	DELETE	/webhooks/{webhook.id}	Delete Webhook
+resources_webhook	DELETE	/webhooks/{webhook.id}/{webhook.token}	Delete Webhook with Token
+resources_webhook	POST	/webhooks/{webhook.id}/{webhook.token}	Execute Webhook
+resources_webhook	GET	/webhooks/{webhook.id}/{webhook.token}/{webhook_service}	Get Service Webhook
+resources_webhook	POST	/webhooks/{webhook.id}/{webhook.token}/{webhook_service}	Execute Service Webhook
+resources_webhook	GET	/webhooks/{webhook.id}/{webhook.token}/messages/{message.id}	Get Webhook Message
+resources_webhook	PATCH	/webhooks/{webhook.id}/{webhook.token}/messages/{message.id}	Edit Webhook Message
+resources_webhook	DELETE	/webhooks/{webhook.id}/{webhook.token}/messages/{message.id}	Delete Webhook Message
+resources_widgets	PUT	/users/@me/widgets	Modify Profile Widgets
+resources_widgets	GET	/users/@me/widgets/suggested-games	Get Profile Widgets Suggested Games
+resources_widgets	POST	/application-identities	List Bulk Application Identities
+resources_widgets	GET	/applications/{application.id}/users/{user.id}/identities/{external_user_id}/profile	Get User Application Profile
+resources_widgets	PATCH	/applications/{application.id}/users/{user.id}/identities/{external_user_id}/profile	Modify User Application Profile
+resources_widgets	GET	/users/{user.id}/application-identities	List User Application Identities
+resources_widgets	PATCH	/users/@me/application-identities/{application.id}/{external_user_id}/config	Modify User Application Profile Config
+resources_widgets	GET	/widget-configs/featured	List Featured Application Widget Configs
+resources_widgets	GET	/widget-configs/developer	Get Developer Application Widget Configs
+resources_widgets	GET	/widget-configs/layout-definitions	Get Layout Definitions
+resources_widgets	GET	/applications/{application.id}/widget-configs	List Application Widget Configs
+resources_widgets	POST	/applications/{application.id}/widget-configs	Create Application Widget Config
+resources_widgets	DELETE	/applications/{application.id}/widget-configs/{widget_config.id}	Delete Application Widget Config
+resources_widgets	PATCH	/applications/{application.id}/widget-configs/{widget_config.id}	Modify Application Widget Config
+resources_widgets	POST	/applications/{application.id}/widget-configs/{widget_config.id}/publish	Publish Application Widget Config
+resources_widgets	POST	/applications/{application.id}/widget-configs/{widget_config.id}/unpublish	Unpublish Application Widget Config
+topics_client-distribution	GET	/download/{release_channel}	Get Latest Application Installer
+topics_client-distribution	GET	/updates/{release_channel}	Get Application Updates
+topics_client-distribution	GET	/modules/{release_channel}/versions.json	Get Native Module Versions
+topics_client-distribution	GET	/modules/{release_channel}/{module_name}/{module_version}	Get Native Module
+topics_client-distribution	GET	/downloads/distributions/app/installers/latest	Get Latest Distributed Application Installer
+topics_client-distribution	GET	/updates/distributions/app/manifests/latest	Get Latest Distributed Application Manifest
+topics_cloud-uploads	POST	/channels/{channel.id}/attachments	Create Message Attachments
+topics_cloud-uploads	POST	/guilds/{channel.id}/products/attachments	Create Guild Product Attachments
+topics_cloud-uploads	POST	/users/@me/gravity-attachments	Create Gravity Attachments
+topics_cloud-uploads	DELETE	/attachments/{cloud_attachment.upload_filename}	Delete Attachment
+topics_cloud-uploads	POST	/attachments/refresh-urls	Refresh Attachment URLs
+topics_email-verification	POST	/auth/verify	Verify Email Address
+topics_email-verification	POST	/auth/verify/resend	Resend Verification Email
+topics_email-verification	PUT	/users/@me/email	Send Email Change Challenge
+topics_email-verification	POST	/users/@me/email/verify-code	Verify Email Change Code
+topics_experiments	GET	/experiments	Get Experiment Assignments
+topics_experiments	POST	/auth/fingerprint	Create Fingerprint
+topics_experiments	GET	/apex/experiments	Get Apex Experiment Assignments
+topics_experiments	GET	/apex/experiments/metadata	Get Metadata for Apex Experiments
+topics_oauth2	GET	/oauth2/@me	Get Current Authorization Information
+topics_oauth2	GET	/oauth2/keys	Get OpenID Connect Keys
+topics_oauth2	GET	/oauth2/userinfo	Get OpenID User Information
+topics_oauth2	POST	/oauth2/device/authorize	Get OAuth2 Device Code
+topics_oauth2	POST	/oauth2/device/verify	Get OAuth2 Device Flow
+topics_oauth2	POST	/oauth2/device/finish	Finish OAuth2 Device Flow
+topics_oauth2	POST	/oauth2/token	Get OAuth2 Token
+topics_oauth2	POST	/oauth2/token/revoke	Revoke OAuth2 Token
+topics_oauth2	POST	/partner-sdk/token	Get Provisional Account Token
+topics_oauth2	POST	/partner-sdk/child-token	Exchange Provisional Account Child Token
+topics_oauth2	POST	/partner-sdk/token/bot	Get Provisional Account Token with Bot
+topics_oauth2	POST	/partner-sdk/provisional-accounts/unmerge	Unmerge Provisional Account
+topics_oauth2	POST	/partner-sdk/provisional-accounts/unmerge/bot	Unmerge Provisional Account with Bot
+topics_oauth2	GET	/oauth2/tokens	Get OAuth2 Authorizations
+topics_oauth2	GET	/oauth2/applications/{application.id}/tokens	Get Application OAuth2 Authorizations
+topics_oauth2	GET	/oauth2/authorize	Preview OAuth2 Authorization
+topics_oauth2	POST	/oauth2/authorize	Create OAuth2 Authorization
+topics_oauth2	GET	/oauth2/tokens/{token.id}	Get OAuth2 Authorization
+topics_oauth2	DELETE	/oauth2/tokens/{token.id}	Delete OAuth2 Authorization
+topics_phone-verification	POST	/phone-verifications/verify	Verify Phone Number
+topics_phone-verification	POST	/phone-verifications/resend	Resend Verification Code
+topics_phone-verification	POST	/users/@me/phone	Add Phone Number
+topics_phone-verification	POST	/users/@me/phone/reverify	Reverify Phone Number
+topics_phone-verification	DELETE	/users/@me/phone	Remove Phone Number
+topics_push-notifications	POST	/users/@me/devices	Register Device
+topics_push-notifications	DELETE	/users/@me/devices	Unregister Device
+topics_push-notifications	GET	/users/@me/devices/sync-token	Get Device Sync Token
+topics_push-notifications	PUT	/users/@me/devices/sync	Sync Devices
+topics_read-state	POST	/channels/{channel.id}/messages/{message.id}/ack	Acknowledge Message
+topics_read-state	POST	/channels/{channel.id}/pins/ack	Acknowledge Pinned Messages
+topics_read-state	POST	/guilds/{guild.id}/ack	Acknowledge Guild
+topics_read-state	POST	/guilds/{guild.id}/ack/{read_state.type}/{entity.id}	Acknowledge Guild Feature
+topics_read-state	POST	/users/@me/{read_state.type}/{entity.id}/ack	Acknowledge User Feature
+topics_read-state	POST	/read-states/ack-bulk	Bulk Update Read States
+topics_read-state	DELETE	/channels/{read_state.id}/messages/ack	Delete Read State
+topics_reports	GET	/report	Get Report Reasons
+topics_reports	POST	/report	Create Report
+topics_reports	GET	/report/options	Get Report Options
+topics_reports	POST	/reports/channels/{channel.id}/messages/{message.id}	Stage Report
+topics_reports	POST	/reports	Create Staged Report
+topics_reports	GET	/reporting/menu/{type}	Get Report Menu
+topics_reports	POST	/reporting/{type}	Submit Report Menu
+topics_reports	GET	/reporting/unauthenticated/experiment	Query Unauthenticated Report Eligibility
+topics_reports	GET	/reporting/unauthenticated/capabilities	Get Unauthenticated Report Capabilities
+topics_reports	POST	/reporting/unauthenticated/{type}/code	Get Unauthenticated Report Verification Code
+topics_reports	POST	/reporting/unauthenticated/{type}/verify	Verify Unauthenticated Report
+topics_reports	GET	/reporting/unauthenticated/menu/{type}	Get Unauthenticated Report Menu
+topics_reports	POST	/reporting/unauthenticated/{type}	Submit Unauthenticated Report Menu
+topics_reports	POST	/reporting/review	Request Report Review

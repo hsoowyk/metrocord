@@ -82,6 +82,7 @@ object Rest {
             .readTimeout(60, TimeUnit.SECONDS)
             .writeTimeout(120, TimeUnit.SECONDS)
             .addInterceptor(LogInterceptor)
+            .pingInterval(30, TimeUnit.SECONDS)
             .build()
     }
 

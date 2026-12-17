@@ -186,10 +186,10 @@ fun ProfileSheet(app: AppState, userId: Long, guildId: Long?) {
                 }
             }
             item {
-                PrimaryTabRow(selectedTabIndex = tab) {
-                    Tab(tab == 0, { tab = 0 }, text = { Text("Sobre") })
-                    Tab(tab == 1, { tab = 1 }, text = { Text("Servidores (${profile?.mutualGuilds?.size ?: 0})") })
-                    Tab(tab == 2, { tab = 2 }, text = { Text("Amigos (${profile?.mutualFriends?.size ?: 0})") })
+                androidx.compose.material3.PrimaryScrollableTabRow(selectedTabIndex = tab, edgePadding = 16.dp) {
+                    Tab(tab == 0, { tab = 0 }, text = { Text("Sobre", maxLines = 1) })
+                    Tab(tab == 1, { tab = 1 }, text = { Text("Servidores · ${profile?.mutualGuilds?.size ?: 0}", maxLines = 1, softWrap = false) })
+                    Tab(tab == 2, { tab = 2 }, text = { Text("Amigos · ${profile?.mutualFriends?.size ?: 0}", maxLines = 1, softWrap = false) })
                 }
             }
             when (tab) {
