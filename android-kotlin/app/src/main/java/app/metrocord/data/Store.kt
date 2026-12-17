@@ -155,7 +155,11 @@ class Store {
     // Despacho do Gateway
     // ------------------------------------------------------------------
 
+    /** Contagem de eventos recebidos (para a tela de depuração). */
+    val eventCounts = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
     fun dispatch(t: String, d: JSONObject) {
+        eventCounts.merge(t, 1, Int::plus)
         when (t) {
             "READY" -> ready(d)
             "READY_SUPPLEMENTAL" -> readySupplemental(d)

@@ -31,6 +31,14 @@ class App : Application(), SingletonImageLoader.Factory {
                     .maxSizeBytes(128L * 1024 * 1024).build()
             }
             .crossfade(false)
+            .eventListener(ImageErrors)
             .build()
+    }
+}
+
+/** Registra no log as imagens que falharam ao carregar. */
+object ImageErrors : coil3.EventListener() {
+    override fun onError(request: coil3.request.ImageRequest, result: coil3.request.ErrorResult) {
+        Log.w("img", "falha ao carregar ${request.data}: ${result.throwable.javaClass.simpleName}: ${result.throwable.message}")
     }
 }

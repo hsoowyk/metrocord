@@ -503,7 +503,9 @@ fun MemberList(app: AppState, guildId: Long?, channelId: Long, modifier: Modifie
             }
             return@Column
         }
-        val list = s.memberList[guildId].orEmpty()
+        // Lista do servidor (op 37). Enquanto não chega — ou se o servidor não mandar —, monta uma
+        // lista local com os membros conhecidos: cargos exibidos separadamente, Online e Offline.
+        val list = s.memberList[guildId].orEmpty().ifEmpty { localMemberList(guildId) }
         var query by remember { mutableStateOf("") }
         OutlinedTextField(
             query, { query = it; if (it.length >= 2) Client.queryMembers(guildId, it) }, placeholder = { Text("Buscar membros") }, singleLine = true,
@@ -719,3 +721,27 @@ fun DiscoverScreen(app: AppState) {
 @Suppress("unused") private val unusedUser: User? = null
 @Suppress("unused") private val unusedRel = Relationship.FRIEND
 @Suppress("unused") private val unusedSpacer = @Composable { Spacer(Modifier.height(1.dp)) }
+
+
+/** Lista de membros montada com o que já está em memória (fallback do op 37). */
+private fun localMemberList(guildId: Long): List<MemberItem> {
+    val s = Client.store
+    val roles = s.roles[guildId].orEmpty()
+    val hoisted = roles.values.filter { it.hoist && it.id != guildId }.sortedByDescending { it.position }
+    val members = s.membersOf(guildId).values.toList()
+    if (members.isEmpty()) return emptyList()
+    val online = members.filter { (s.presences[it.userId]?.status ?: "offline") != "offline" }
+    val offline = members - online.toSet()
+    val out = ArrayList<MemberItem>()
+    val placed = HashSet<Long>()
+    for (r in hoisted) {
+        val inRole = online.filter { it.userId !in placed && r.id in it.roles && hoisted.firstOrNull { h -> h.id in it.roles }?.id == r.id }
+        if (inRole.isEmpty()) continue
+        out += MemberItem.Group(r.id.toString(), inRole.size)
+        inRole.sortedBy { s.displayName(it.userId, guildId).lowercase() }.forEach { out += MemberItem.Row(it.userId); placed += it.userId }
+    }
+    val rest = online.filter { it.userId !in placed }
+    if (rest.isNotEmpty()) { out += MemberItem.Group("online", rest.size); rest.sortedBy { s.displayName(it.userId, guildId).lowercase() }.forEach { out += MemberItem.Row(it.userId) } }
+    if (offline.isNotEmpty()) { out += MemberItem.Group("offline", offline.size); offline.sortedBy { s.displayName(it.userId, guildId).lowercase() }.take(200).forEach { out += MemberItem.Row(it.userId) } }
+    return out
+}

@@ -24,6 +24,7 @@ sealed interface Screen {
     data class Events(val guildId: Long) : Screen
     data object Discover : Screen
     data object MessageRequests : Screen
+    data object Logs : Screen
 }
 
 /** Folhas (bottom sheets) e diálogos globais. */

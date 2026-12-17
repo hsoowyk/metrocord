@@ -63,6 +63,7 @@ class Prefs(private val sp: SharedPreferences) {
     var enterSends by pref("enter_sends", false)
     var showAvatars by pref("avatars", true)
     var recentEmojis by pref("recent_emojis", "")
+    var verboseLog by pref("verbose_log", false)
 
     private fun <T> pref(key: String, def: T) = object : kotlin.properties.ReadWriteProperty<Any?, T> {
         val state = mutableStateOf(read(key, def))
@@ -117,6 +118,7 @@ object Client {
         ctx = context.applicationContext
         sp = ctx.getSharedPreferences("metrocord", Context.MODE_PRIVATE)
         prefs = Prefs(sp)
+        Log.verbose = prefs.verboseLog
         Rest.init(ctx.cacheDir)
         sp.getInt("build_number", 0).takeIf { it > 0 }?.let { Rest.buildNumber = it }
         token = sp.getString("token", null)

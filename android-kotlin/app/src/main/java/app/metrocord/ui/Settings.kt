@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Brush
 import androidx.compose.material.icons.filled.Code
@@ -93,7 +94,7 @@ fun SettingsScreen(app: AppState) {
                     Page.CONNECTIONS -> ConnectionsPage()
                     Page.APPEARANCE -> AppearancePage()
                     Page.NOTIFICATIONS -> NotificationsPage()
-                    Page.ADVANCED -> AdvancedPage()
+                    Page.ADVANCED -> AdvancedPage(app)
                     Page.ABOUT -> AboutPage()
                 }
             }
@@ -382,11 +383,17 @@ private fun NotificationsPage() {
 }
 
 @Composable
-private fun AdvancedPage() {
+private fun AdvancedPage(app: AppState) {
     val p = Client.prefs
     val ctx = LocalContext.current
     var build by remember { mutableStateOf(false) }
     LazyColumn {
+        item {
+            ListItem(
+                headlineContent = { Text("Depuração e logs") }, supportingContent = { Text("Requisições, eventos do Gateway, erros e estado interno") },
+                leadingContent = { Icon(Icons.Default.BugReport, null) }, modifier = Modifier.clickable { app.push(Screen.Logs) },
+            )
+        }
         item { SwitchRow("Modo desenvolvedor", "Mostra opções para copiar IDs", p.devMode, { p.devMode = it }) }
         item { ListItem(headlineContent = { Text("Número de build do cliente") }, supportingContent = { Text(Rest.buildNumber.toString()) }, modifier = Modifier.clickable { build = true }) }
         item { ListItem(headlineContent = { Text("Reconectar ao Gateway") }, supportingContent = { Text(Client.connection.name) }, modifier = Modifier.clickable { Client.reconnect() }) }

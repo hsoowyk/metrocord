@@ -1,9 +1,5 @@
 package app.metrocord.test
 
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -64,7 +60,7 @@ class FakeDiscord : AutoCloseable {
         overrides.add(0, Triple(method, Regex(path), { r -> json(body(r)) }))
     }
 
-    private fun fix(s: String) = s.replace("CDN/", "$cdn/")
+    private fun fix(s: String) = s.replace("CDN/", "$cdn/").replace("CDN\\/", "$cdn/")
     fun json(v: Any?, code: Int = 200): MockResponse = MockResponse.Builder().code(code)
         .addHeader("Content-Type", "application/json")
         .body(fix(when (v) { null -> "{}"; is Unit -> "{}"; else -> v.toString() })).build()
@@ -195,14 +191,17 @@ class FakeDiscord : AutoCloseable {
     private fun image(path: String): MockResponse {
         val big = path.contains("attachments") || path.contains("banners")
         val w = if (big) 640 else 128; val h = if (big) (if (path.contains("banners")) 240 else 480) else 128
-        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        val c = Canvas(bmp)
-        val hue = (path.hashCode().toLong() and 0xffff) % 360
-        c.drawColor(Color.HSVToColor(floatArrayOf(hue.toFloat(), 0.55f, 0.85f)))
-        val p = Paint().apply { color = Color.HSVToColor(floatArrayOf(((hue + 180) % 360).toFloat(), 0.5f, 0.95f)); isAntiAlias = true }
-        c.drawCircle(w * 0.5f, h * 0.42f, minOf(w, h) * 0.22f, p)
-        c.drawRect(w * 0.2f, h * 0.72f, w * 0.8f, h * 0.95f, p)
-        val out = ByteArrayOutputStream(); bmp.compress(Bitmap.CompressFormat.PNG, 100, out)
+        // java.awt (headless) em vez de android.graphics: esta thread é do servidor, não do Robolectric.
+        val img = java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_RGB)
+        val g = img.createGraphics()
+        val hue = ((path.hashCode().toLong() and 0xffff) % 360) / 360f
+        g.color = java.awt.Color.getHSBColor(hue, 0.55f, 0.85f); g.fillRect(0, 0, w, h)
+        g.color = java.awt.Color.getHSBColor((hue + 0.5f) % 1f, 0.5f, 0.95f)
+        val r = (minOf(w, h) * 0.22).toInt()
+        g.fillOval(w / 2 - r, (h * 0.42).toInt() - r, r * 2, r * 2)
+        g.fillRect((w * 0.2).toInt(), (h * 0.72).toInt(), (w * 0.6).toInt(), (h * 0.23).toInt())
+        g.dispose()
+        val out = ByteArrayOutputStream(); javax.imageio.ImageIO.write(img, "png", out)
         return MockResponse.Builder().code(200).addHeader("Content-Type", "image/png").addHeader("Cache-Control", "max-age=3600").body(Buffer().write(out.toByteArray())).build()
     }
 
@@ -247,6 +246,22 @@ class FakeDiscord : AutoCloseable {
                     val vs = Fx.o("user_id" to "${Fx.LOOPY}", "channel_id" to "${Fx.VOICE}", "session_id" to "v", "self_mute" to true, "self_deaf" to false, "mute" to false, "deaf" to false, "self_video" to false)
                     val guilds = Fx.a(Fx.o("id" to "${Fx.GUILD}", "voice_states" to Fx.a(vs)), Fx.o("id" to "${Fx.GUILD2}", "voice_states" to Fx.a()))
                     dispatch("READY_SUPPLEMENTAL", Fx.o("guilds" to guilds, "merged_members" to Fx.a(Fx.a(), Fx.a()), "merged_presences" to Fx.o("guilds" to Fx.a(Fx.a(), Fx.a()), "friends" to Fx.a())))
+                }
+                37 -> {
+                    // Lista de membros "lazy" do canal assinado.
+                    val subs = o.getJSONObject("d").getJSONObject("subscriptions")
+                    if (subs.has("${Fx.GUILD}")) {
+                        fun mem(id: Long, status: String, vararg roles: Long) = Fx.o("member" to Fx.o("user" to Fx.u(id), "roles" to JSONArray(roles.map { "$it" }), "nick" to if (id == Fx.ANNE) "anne ✿" else null,
+                            "presence" to Fx.o("user" to Fx.o("id" to "$id"), "status" to status, "activities" to Fx.a(), "client_status" to Fx.o())))
+                        dispatch("GUILD_MEMBER_LIST_UPDATE", Fx.o("guild_id" to "${Fx.GUILD}", "id" to "everyone", "member_count" to 5, "online_count" to 4,
+                            "groups" to Fx.a(Fx.o("id" to "${Fx.ROLE_MOD}", "count" to 1), Fx.o("id" to "${Fx.ROLE_ART}", "count" to 2), Fx.o("id" to "online", "count" to 1), Fx.o("id" to "offline", "count" to 1)),
+                            "ops" to Fx.a(Fx.o("op" to "SYNC", "range" to Fx.a(0, 99), "items" to Fx.a(
+                                Fx.o("group" to Fx.o("id" to "${Fx.ROLE_MOD}", "count" to 1)), mem(Fx.ME, "online", Fx.ROLE_MOD),
+                                Fx.o("group" to Fx.o("id" to "${Fx.ROLE_ART}", "count" to 2)), mem(Fx.ANNE, "dnd", Fx.ROLE_ART), mem(Fx.LOOPY, "idle", Fx.ROLE_ART),
+                                Fx.o("group" to Fx.o("id" to "online", "count" to 1)), mem(Fx.BOT, "online"),
+                                Fx.o("group" to Fx.o("id" to "offline", "count" to 1)), mem(Fx.KYO, "offline"),
+                            )))))
+                    }
                 }
                 6 -> {
                     resumes.incrementAndGet()

@@ -13,6 +13,7 @@ import androidx.compose.animation.Crossfade
 import androidx.core.content.IntentCompat
 import app.metrocord.notify.GatewayService
 import app.metrocord.ui.AppState
+import app.metrocord.ui.CrashReportDialog
 import app.metrocord.ui.HomeScreen
 import app.metrocord.ui.LoginScreen
 import app.metrocord.ui.MetrocordTheme
@@ -26,8 +27,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Client.init(applicationContext)
         if (savedInstanceState == null) pending = intent
+        val crash = androidx.compose.runtime.mutableStateOf(Log.takeCrash())
         setContent {
             MetrocordTheme {
+                crash.value?.let { CrashReportDialog(it) { crash.value = null } }
                 Crossfade(Client.token != null, label = "auth") { logged ->
                     if (logged) HomeScreen(app) else LoginScreen()
                 }

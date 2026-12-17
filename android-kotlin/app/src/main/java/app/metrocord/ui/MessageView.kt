@@ -111,7 +111,7 @@ fun MessageRow(
             .padding(start = 12.dp, end = 12.dp, top = if (grouped) 1.dp else 10.dp, bottom = 1.dp)
             .alpha(if (m.state == Message.SENDING) 0.55f else 1f),
     ) {
-        if (m.refMessageId != null && !m.isForward && m.type == 19) ReplyPreview(m, gid, app, onJump)
+        if (m.refMessageId != null && !m.isForward && (m.type == 19 || m.replied != null)) ReplyPreview(m, gid, app, onJump)
         m.interactionName?.let { name ->
             Row(Modifier.padding(start = if (compact) 0.dp else 52.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 Avatar(m.interactionUser, 16.dp)
@@ -314,7 +314,9 @@ private fun MediaItem(a: Attachment, modifier: Modifier, crop: Boolean = false, 
     var revealed by remember(a.id) { mutableStateOf(!a.spoiler) }
     val ratio = if (a.width > 0 && a.height > 0) a.width.toFloat() / a.height else 1f
     Box(
-        modifier.padding(vertical = 2.dp).then(if (!crop) Modifier.aspectRatio(ratio.coerceIn(0.4f, 3f)) else Modifier)
+        // Como no Discord: mídia limitada a ~360dp, mantendo a proporção.
+        modifier.padding(vertical = 2.dp)
+            .then(if (!crop) Modifier.widthIn(max = (360f * minOf(1f, ratio.coerceIn(0.4f, 3f))).coerceAtLeast(160f).dp).aspectRatio(ratio.coerceIn(0.4f, 3f)) else Modifier)
             .clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .clickable { if (!revealed) revealed = true else onClick() },
         contentAlignment = Alignment.Center,

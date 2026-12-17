@@ -107,7 +107,7 @@ private suspend fun loadProfile(userId: Long, guildId: Long?): Profile {
         themeColors = up?.optJSONArray("theme_colors")?.let { a -> List(a.length()) { a.optInt(it) } } ?: emptyList(),
         banner = up?.str("banner") ?: user.banner,
         premiumSince = ts(o.str("premium_since")),
-        badges = o.optJSONArray("badges").map { it.optString("description") to "https://cdn.discordapp.com/badge-icons/${it.optString("icon")}.png" },
+        badges = o.optJSONArray("badges").map { it.optString("description") to "${app.metrocord.net.Rest.CDN}/badge-icons/${it.optString("icon")}.png" },
         connections = o.optJSONArray("connected_accounts").map { Triple(it.optString("type"), it.optString("name"), it.optBoolean("verified")) },
         mutualGuilds = o.optJSONArray("mutual_guilds").map { it.id("id") to it.str("nick") },
         mutualFriends = o.optJSONArray("mutual_friends").map { s.putUser(it) },

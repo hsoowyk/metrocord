@@ -115,6 +115,7 @@ private fun StackScreen(app: AppState, s: Screen) {
         is Screen.Events -> EventsScreen(app, s.guildId)
         Screen.Discover -> DiscoverScreen(app)
         Screen.MessageRequests -> MessageRequestsScreen(app)
+        Screen.Logs -> LogsScreen(app)
     }
 }
 

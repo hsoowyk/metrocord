@@ -17,6 +17,24 @@ object Env {
     private var logged = false
 
     fun boot() {
+        // Inicializa a parte gráfica nativa na thread do teste (senão o Coil a inicializa
+        // numa thread de fundo e o Robolectric aborta com "Class not found: java/nio/FloatBuffer").
+        runCatching {
+            val bmp = android.graphics.Bitmap.createBitmap(4, 4, android.graphics.Bitmap.Config.ARGB_8888)
+            val out = java.io.ByteArrayOutputStream(); bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
+            android.graphics.BitmapFactory.decodeByteArray(out.toByteArray(), 0, out.size())
+            java.nio.FloatBuffer.allocate(1)
+        }
+        // Coil decodifica imagens em threads de fundo; no Robolectric a parte gráfica nativa só
+        // funciona na thread principal, então nos testes a decodificação roda nela.
+        coil3.SingletonImageLoader.setUnsafe { ctx ->
+            coil3.ImageLoader.Builder(ctx)
+                .components { add(coil3.network.okhttp.OkHttpNetworkFetcherFactory(callFactory = { Rest.client })) }
+                .eventListener(app.metrocord.ImageErrors)
+                .decoderCoroutineContext(kotlinx.coroutines.Dispatchers.Main.immediate)
+                .interceptorCoroutineContext(kotlinx.coroutines.Dispatchers.Main.immediate)
+                .build()
+        }
         Rest.API = fake.api
         Rest.CDN = fake.cdn
         Gateway.URL = fake.gateway
