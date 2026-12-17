@@ -39,6 +39,7 @@ class App : Application(), SingletonImageLoader.Factory {
 /** Registra no log as imagens que falharam ao carregar. */
 object ImageErrors : coil3.EventListener() {
     override fun onError(request: coil3.request.ImageRequest, result: coil3.request.ErrorResult) {
+        if (request.data == coil3.request.NullRequestData) return // imagem sem endereço (ex.: sem avatar): esperado
         Log.w("img", "falha ao carregar ${request.data}: ${result.throwable.javaClass.simpleName}: ${result.throwable.message}")
     }
 }

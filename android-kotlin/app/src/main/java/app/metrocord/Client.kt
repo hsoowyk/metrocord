@@ -127,7 +127,8 @@ object Client {
         token?.let { gateway.start(it) }
         scope.launch { while (isActive) { delay(3000); store.pruneTyping() } }
         (ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager).registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
-            override fun onAvailable(network: Network) { gateway.poke() }
+            // O Android chama onAvailable logo ao registrar; só reage se estivermos de fato sem conexão.
+            override fun onAvailable(network: Network) { if (connection == Gateway.State.DISCONNECTED) gateway.poke() }
         })
     }
 
@@ -224,7 +225,8 @@ object Client {
     }
 
     private fun maybeNotify(d: JSONObject) {
-        val m = store.messagesOf(d.id("channel_id")).lastOrNull { it.id == d.id("id") } ?: Message.parse(d)
+        // messages[...] e não messagesOf(): criar a lista aqui fazia o canal abrir sem histórico.
+        val m = store.messages[d.id("channel_id")]?.lastOrNull { it.id == d.id("id") } ?: Message.parse(d)
         if (!store.mentionsMe(m)) return
         val ch = store.channels[m.channelId] ?: return
         val gs = store.guildSettings[ch.guildId ?: 0L]
@@ -246,7 +248,7 @@ object Client {
         visibleChannel = id
         val ch = store.channels[id]
         ch?.guildId?.let { subscribe(it, id) }
-        if (store.messages[id].orEmpty().none { it.state == Message.SENT }) loadMessages(id)
+        if (id !in store.historyLoaded) loadMessages(id)
         markRead(id)
         Notifier.cancel(ctx, id)
     }
@@ -266,6 +268,7 @@ object Client {
             } else {
                 list.addAll(0, parsed.filter { p -> list.none { it.id == p.id } })
             }
+            if (before == null) store.historyLoaded += channelId
             if (parsed.size < 50) store.reachedStart[channelId] = true
             loading[channelId] = false
             // Busca os membros (apelidos/cores) dos autores que ainda não conhecemos.

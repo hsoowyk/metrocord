@@ -110,6 +110,17 @@ class GatewayStoreTest {
         waitUntil(what = "mensagem após READY novo") { list.any { it.id == id } }
     }
 
+    @Test fun a06b_liveMessageBeforeOpenStillLoadsHistory() {
+        // Log do aparelho: uma mensagem ao vivo chegava antes de abrir o canal e o histórico nunca era buscado.
+        s.historyLoaded.remove(Fx.NEWS); s.messages.remove(Fx.NEWS)
+        val id = Fx.sf(0.0, 88)
+        fake.dispatch("MESSAGE_CREATE", Fx.msg(id, Fx.NEWS, Fx.u(Fx.KYO), "ao vivo antes de abrir", Fx.GUILD))
+        Env.pump(300)
+        val mark = fake.requests.size
+        Client.openChannel(Fx.NEWS)
+        waitUntil(what = "GET do histórico") { Env.requestsSince(mark).any { it.method == "GET" && it.path == "/channels/${Fx.NEWS}/messages" } }
+    }
+
     @Test fun a07_sendMessageOptimisticThenConfirmed() {
         Client.openChannel(Fx.GENERAL)
         val list = s.messagesOf(Fx.GENERAL)

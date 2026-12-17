@@ -68,6 +68,8 @@ class Gateway(
     /** Força uma reconexão (por exemplo, quando a rede volta). */
     fun poke() {
         if (stopped) return
+        // Já conectando: não derruba a tentativa em andamento (antes o app abria 3 conexões ao iniciar).
+        if (state == State.CONNECTING) return
         if (state != State.CONNECTED) { reconnectJob?.cancel(); attempts = 0; connect(resume = sessionId != null); return }
         // Conexão "conectada" pode estar morta (ex.: app em segundo plano, troca de rede):
         // manda um heartbeat e, se não houver ACK em alguns segundos, reconecta e retoma a sessão.

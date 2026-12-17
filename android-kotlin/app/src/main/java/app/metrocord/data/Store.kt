@@ -38,6 +38,8 @@ class Store {
     val guildSettings = mutableStateMapOf<Long, GuildSettings>()
     val messages = HashMap<Long, SnapshotStateList<Message>>()
     val reachedStart = mutableStateMapOf<Long, Boolean>()
+    /** Canais cujo histórico já foi buscado na sessão atual (a lista pode ter só mensagens ao vivo). */
+    val historyLoaded = HashSet<Long>()
     val typing = mutableStateMapOf<Long, Map<Long, Long>>()
     val voiceStates = mutableStateMapOf<Long, VoiceState>()
     val memberList = mutableStateMapOf<Long, List<ListItem>>()
@@ -64,7 +66,7 @@ class Store {
         users.clear(); guilds.clear(); folders = emptyList(); roles.clear(); emojis.clear(); stickers.clear()
         channels.clear(); members.clear(); presences.clear(); relationships.clear(); readStates.clear(); guildSettings.clear()
         if (keepMessageLists) messages.values.forEach { it.removeAll { m -> m.state == Message.SENT } } else messages.clear()
-        reachedStart.clear(); typing.clear(); voiceStates.clear(); memberList.clear(); events.clear(); notes.clear()
+        reachedStart.clear(); historyLoaded.clear(); typing.clear(); voiceStates.clear(); memberList.clear(); events.clear(); notes.clear()
     }
 
     fun membersOf(guildId: Long): SnapshotStateMap<Long, Member> = members.getOrPut(guildId) { mutableStateMapOf() }

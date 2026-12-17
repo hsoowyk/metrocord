@@ -44,6 +44,7 @@ object LogInterceptor : okhttp3.Interceptor {
             val resp = chain.proceed(req)
             val ms = (System.nanoTime() - start) / 1_000_000
             when {
+                resp.code == 404 && req.method == "GET" -> app.metrocord.Log.d("rest", "$label → 404 (${ms}ms)") // ex.: perfil sem nota
                 !resp.isSuccessful && resp.code != 304 && resp.code != 101 -> {
                     val peek = runCatching { resp.peekBody(2048).string() }.getOrDefault("")
                     app.metrocord.Log.w("rest", "$label → ${resp.code} (${ms}ms) $peek")
