@@ -308,6 +308,32 @@ class ScreensTest {
         Env.waitUntil(what = "pedido enviado") { Env.requestsSince(mark).any { it.method == "PUT" && it.path.endsWith("/requests/@me") } }
     }
 
+    @Test fun loginQr() {
+        rule.setContent { MetrocordTheme { LoginScreen() } }
+        settle()
+        rule.onNodeWithText("QR code").performClick()
+        Env.waitUntil(20_000, "QR code ou conta escaneada") { rule.waitForIdle(); rule.onAllNodesWithText("Confirme o login no outro aparelho.").fetchSemanticsNodes().isNotEmpty() || rule.onAllNodesWithText("Escaneie", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        shot("9e_login_qr", 300)
+    }
+
+    @Test fun accountsSheetContent() {
+        Env.waitUntil(what = "conta salva") { Client.accounts.isNotEmpty() }
+        rule.setContent { MetrocordTheme { androidx.compose.material3.Surface { app.metrocord.ui.AccountsContent({}, {}, {}) } } }
+        shot("9f_contas")
+        rule.onNodeWithText("Adicionar conta").assertExists()
+    }
+
+    @Test fun remoteAuthApprove() {
+        val mark = Env.fake.requests.size
+        rule.setContent { MetrocordTheme { app.metrocord.ui.RemoteAuthApproveDialog("fp123") {} } }
+        Env.waitUntil(what = "handshake") { rule.waitForIdle(); rule.onAllNodesWithText("Entrar").fetchSemanticsNodes().isNotEmpty() && Env.requestsSince(mark).any { it.path == "/users/@me/remote-auth" } }
+        shot("9g_aprovar_qr")
+        rule.onNodeWithText("Entrar").performClick()
+        Env.waitUntil(what = "finish") { Env.requestsSince(mark).any { it.path == "/users/@me/remote-auth/finish" } }
+        val fin = org.json.JSONObject(Env.requestsSince(mark).first { it.path == "/users/@me/remote-auth/finish" }.body)
+        assertEquals("hs-1", fin.getString("handshake_token"))
+    }
+
     @Test @Config(qualifiers = "w1000dp-h700dp-mdpi") fun tablet() { home { it.openChannel(Fx.GENERAL) }; msg(Fx.GENERAL) { true }; shot("90_tablet", 1500) }
     @Test @Config(qualifiers = "w400dp-h860dp-notnight-hdpi") fun lightTheme() { home { it.openChannel(Fx.GENERAL) }; msg(Fx.GENERAL) { true }; shot("91_tema_claro", 1200) }
     @Test @Config(qualifiers = "w400dp-h860dp-night-hdpi") fun darkTheme() { home { it.openChannel(Fx.GENERAL) }; msg(Fx.GENERAL) { true }; shot("92_tema_escuro", 1500) }

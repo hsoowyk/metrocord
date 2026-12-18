@@ -36,6 +36,7 @@
                 <data android:scheme="https" android:host="discord.gg" />
                 <data android:scheme="https" android:host="discord.com" android:pathPrefix="/invite" />
                 <data android:scheme="https" android:host="discord.com" android:pathPrefix="/channels" />
+                <data android:scheme="https" android:host="discord.com" android:pathPrefix="/ra/" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />

@@ -6,6 +6,7 @@ import android.content.SharedPreferences
 import android.net.ConnectivityManager
 import android.net.Network
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -125,6 +126,7 @@ object Client {
         sp.getInt("build_number", 0).takeIf { it > 0 }?.let { Rest.buildNumber = it }
         token = sp.getString("token", null)
         Rest.token = token
+        loadAccounts()
         Notifier.init(ctx)
         token?.let { gateway.start(it) }
         scope.launch { while (isActive) { delay(3000); store.pruneTyping() } }
@@ -145,11 +147,70 @@ object Client {
     fun logout(remote: Boolean = true) {
         val wasToken = token
         if (remote && wasToken != null) scope.launch(Dispatchers.IO) { Api.logout() }
+        // Sai desta conta; se houver outra salva, entra nela (como o app oficial).
+        accounts.removeAll { it.token == wasToken }
+        saveAccounts()
+        signOutLocally()
+        accounts.firstOrNull()?.let { switchAccount(it) } ?: GatewayService.stop(ctx)
+    }
+
+    // ------------------------------------------------------------------
+    // Várias contas
+    // ------------------------------------------------------------------
+
+    data class Account(val id: Long, val username: String, val displayName: String, val avatar: String?, val token: String) {
+        fun avatarUrl() = avatar?.let { "${Rest.CDN}/avatars/$id/$it.webp?size=64" }
+    }
+    val accounts = mutableStateListOf<Account>()
+
+    private fun loadAccounts() {
+        accounts.clear()
+        runCatching {
+            val a = JSONArray(sp.getString("accounts", "[]"))
+            for (i in 0 until a.length()) a.getJSONObject(i).let { o ->
+                accounts += Account(o.getLong("id"), o.optString("username"), o.optString("display"), o.optString("avatar").ifBlank { null }, o.getString("token"))
+            }
+        }.onFailure { Log.w("contas", "lista de contas inválida: ${it.message}") }
+    }
+
+    private fun saveAccounts() {
+        val a = JSONArray()
+        accounts.forEach { a.put(json("id" to it.id, "username" to it.username, "display" to it.displayName, "avatar" to (it.avatar ?: ""), "token" to it.token)) }
+        sp.edit().putString("accounts", a.toString()).apply()
+    }
+
+    /** Guarda (ou atualiza) a conta atual na lista, depois de cada READY. */
+    private fun rememberCurrentAccount() {
+        val me = store.me ?: return
+        val t = token ?: return
+        val acc = Account(me.id, me.username, me.displayName, me.avatar, t)
+        val i = accounts.indexOfFirst { it.id == me.id }
+        if (i >= 0) { if (accounts[i] != acc) accounts[i] = acc } else accounts += acc
+        saveAccounts()
+    }
+
+    private fun signOutLocally() {
         gateway.stop()
         token = null; Rest.token = null
         sp.edit().remove("token").apply()
+        visibleChannel = null; loading.clear(); commandCache.clear()
         store.reset()
-        GatewayService.stop(ctx)
+    }
+
+    fun switchAccount(a: Account) {
+        if (a.token == token) return
+        Log.i("contas", "trocando para ${a.username}")
+        signOutLocally()
+        loginWith(a.token)
+    }
+
+    /** Vai para a tela de login sem esquecer as contas salvas. */
+    fun addAccount() { signOutLocally() }
+
+    fun forgetAccount(a: Account) {
+        if (a.token == token) { logout(); return }
+        accounts.remove(a); saveAccounts()
+        scope.launch(Dispatchers.IO) { runCatching { Rest.request("POST", "/auth/logout", json("provider" to null, "voip_provider" to null), headers = mapOf("Authorization" to a.token), auth = false) } }
     }
 
     fun setBuildNumber(n: Int) { Rest.buildNumber = n; sp.edit().putInt("build_number", n).apply() }
@@ -208,6 +269,7 @@ object Client {
         when (t) {
             "READY" -> {
                 Log.i("store", "READY: ${store.guilds.size} servidores, ${store.channels.size} canais, ${store.relationships.size} relações")
+                rememberCurrentAccount()
                 // Nova sessão: o que chegou enquanto estávamos desconectados não foi recebido.
                 // Recarrega o canal aberto (as listas dos outros canais foram esvaziadas).
                 visibleChannel?.let { c ->
@@ -462,6 +524,7 @@ object Client {
     fun replaceToken(newToken: String) {
         token = newToken; Rest.token = newToken
         sp.edit().putString("token", newToken).apply()
+        rememberCurrentAccount()
     }
 
     fun retry(m: Message) {

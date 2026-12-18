@@ -95,6 +95,8 @@ dependencies {
     implementation("io.coil-kt.coil3:coil-compose:3.7.0")
     implementation("io.coil-kt.coil3:coil-network-okhttp:3.7.0")
     implementation("io.coil-kt.coil3:coil-gif:3.7.0")
+    // Só o gerador de QR code (o R8 remove o resto): login por QR.
+    implementation("com.google.zxing:core:3.5.3")
 
     // Testes: Robolectric (Android na JVM), Compose UI test, capturas de tela e servidor falso.
     testImplementation("junit:junit:4.13.2")

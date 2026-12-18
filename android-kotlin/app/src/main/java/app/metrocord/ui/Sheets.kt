@@ -129,6 +129,9 @@ fun Overlays(app: AppState) {
         is Overlay.Notifications -> NotificationSheet(app, o.guildId, o.channelId)
         is Overlay.CreateChannel -> CreateChannelDialog(app, o.guildId, o.parentId)
         is Overlay.NewGroup -> NewGroupSheet(app, o.addTo)
+        Overlay.Accounts -> AccountsSheet(app)
+        Overlay.ScanQr -> ScanQrDialog(onFingerprint = { app.show(Overlay.RemoteAuth(it)) }, onDismiss = { app.dismiss() })
+        is Overlay.RemoteAuth -> RemoteAuthApproveDialog(o.fingerprint) { app.dismiss() }
     }
 }
 

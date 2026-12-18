@@ -66,6 +66,9 @@ Baseadas nos endpoints documentados em [docs.discord.food](https://docs.discord.
   com app autenticador, códigos de backup, desativar) com pedido de verificação
   para ações sensíveis, "Canais e cargos" (integração do servidor) e formulário de
   verificação de membro.
+- **Contas e QR:** login por QR code (protocolo remote auth: o QR aparece aqui e outro
+  aparelho conectado aprova), aprovar login de outro aparelho pelo link do QR (a câmera do
+  celular abre o link no app) e várias contas com troca rápida.
 
 Não implementado nesta primeira versão: chamadas de voz/vídeo e transmissão
 (exigem WebRTC/Opus, o que aumentaria muito o tamanho), loja/Nitro/cobrança e

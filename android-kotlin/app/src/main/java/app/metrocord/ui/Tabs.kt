@@ -1,5 +1,7 @@
 package app.metrocord.ui
 
+import androidx.compose.material.icons.filled.SwitchAccount
+import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -243,6 +245,8 @@ fun YouTab(app: AppState) {
         item { YouRow(Icons.Default.Bookmark, "Mensagens salvas") { app.push(Screen.Saved) } }
         item { YouRow(Icons.Default.Settings, "Configurações") { app.push(Screen.Settings) } }
         item { YouRow(Icons.Default.BugReport, "Depuração e logs") { app.push(Screen.Logs) } }
+        item { YouRow(Icons.Default.QrCodeScanner, "Entrar em outro aparelho (QR code)") { app.show(Overlay.ScanQr) } }
+        item { YouRow(Icons.Default.SwitchAccount, if (Client.accounts.size > 1) "Trocar de conta (${Client.accounts.size})" else "Trocar de conta") { app.show(Overlay.Accounts) } }
         item { YouRow(Icons.AutoMirrored.Filled.Logout, "Sair", danger = true) { Client.logout() } }
         item { Spacer(Modifier.height(24.dp)) }
     }

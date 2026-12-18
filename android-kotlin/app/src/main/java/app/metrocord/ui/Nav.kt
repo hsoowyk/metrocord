@@ -44,6 +44,9 @@ sealed interface Overlay {
     data class Notifications(val guildId: Long?, val channelId: Long?) : Overlay
     data class CreateChannel(val guildId: Long, val parentId: Long?) : Overlay
     data class NewGroup(val addTo: Long? = null) : Overlay
+    data object Accounts : Overlay
+    data object ScanQr : Overlay
+    data class RemoteAuth(val fingerprint: String) : Overlay
 }
 
 @Stable
@@ -69,6 +72,12 @@ class AppState {
     fun pop(): Boolean = if (stack.isNotEmpty()) { stack.removeAt(stack.lastIndex); true } else false
     fun show(o: Overlay) { overlay = o }
     fun dismiss() { overlay = null }
+
+    /** Volta ao estado inicial (ao trocar de conta). */
+    fun resetNavigation() {
+        guild = null; channel = null; stack.clear(); overlay = null; drawerOpen = true; tab = 0; showFriends = true; jumpTo = null; lastChannel.clear()
+        Client.visibleChannel = null
+    }
 
     fun selectGuild(id: Long?) {
         guild = id
@@ -108,6 +117,7 @@ class AppState {
 
     /** Trata links do Discord (convites e links de mensagem). Retorna true se tratou. */
     fun handleLink(url: String): Boolean {
+        remoteAuthFingerprint(url)?.let { show(Overlay.RemoteAuth(it)); return true }
         val invite = Regex("(?:https?://)?(?:www\\.)?(?:discord\\.gg|discord(?:app)?\\.com/invite)/([\\w-]+)").find(url)
         if (invite != null) { show(Overlay.Invite(invite.groupValues[1])); return true }
         val msg = Regex("https?://(?:\\w+\\.)?discord(?:app)?\\.com/channels/(@me|\\d+)/(\\d+)(?:/(\\d+))?").find(url)

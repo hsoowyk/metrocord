@@ -130,4 +130,39 @@ class FeaturesTest {
         assertEquals("2026-01-01T00:00:00+00:00", b.getString("version"))
         assertEquals(true, b.getJSONArray("form_fields").getJSONObject(0).getBoolean("response"))
     }
+
+    @Test fun qrLoginProtocol() {
+        val events = java.util.concurrent.CopyOnWriteArrayList<app.metrocord.net.RemoteAuth.Event>()
+        val ra = app.metrocord.net.RemoteAuth { events += it }
+        ra.start()
+        waitUntil(20_000, "token pelo QR") { events.any { it is app.metrocord.net.RemoteAuth.Event.Token || it is app.metrocord.net.RemoteAuth.Event.Failed } }
+        val qr = events.filterIsInstance<app.metrocord.net.RemoteAuth.Event.Qr>().single()
+        assertTrue(qr.url, qr.url.startsWith("https://discord.com/ra/"))
+        assertEquals("https://discord.com", fake.raOrigin)
+        val who = events.filterIsInstance<app.metrocord.net.RemoteAuth.Event.Scanned>().single()
+        assertEquals("1000", who.userId); assertEquals("kywoosh", who.username); assertEquals("av1000", who.avatar)
+        assertEquals(fake.raToken, events.filterIsInstance<app.metrocord.net.RemoteAuth.Event.Token>().single().token)
+        ra.stop()
+    }
+
+    @Test fun remoteAuthLinkParsing() {
+        assertEquals("abc_-12", app.metrocord.ui.remoteAuthFingerprint("https://discord.com/ra/abc_-12"))
+        assertEquals(null, app.metrocord.ui.remoteAuthFingerprint("https://discord.com/channels/1/2"))
+    }
+
+    @Test fun multipleAccounts() {
+        waitUntil(what = "conta atual salva") { Client.accounts.any { it.id == Fx.ME && it.token == "fake-token" } }
+        val me = Client.accounts.first { it.id == Fx.ME }
+        // Uma segunda conta salva (o servidor falso aceita qualquer token).
+        Client.addAccount()
+        assertEquals(null, Client.token)
+        assertTrue("a conta continua salva depois de \"adicionar conta\"", Client.accounts.any { it.id == Fx.ME })
+        Client.loginWith("outro-token")
+        waitUntil(20_000, "segunda sessão") { Client.connection == app.metrocord.net.Gateway.State.CONNECTED && s.me != null }
+        // Mesmo usuário no servidor falso: a entrada é atualizada com o novo token.
+        assertEquals("outro-token", Client.accounts.first { it.id == Fx.ME }.token)
+        Client.switchAccount(me.copy(token = "fake-token"))
+        waitUntil(20_000, "voltou para a conta") { Client.token == "fake-token" && Client.connection == app.metrocord.net.Gateway.State.CONNECTED && s.me != null && s.guilds.size == 2 }
+        assertEquals("fake-token", Client.accounts.first { it.id == Fx.ME }.token)
+    }
 }

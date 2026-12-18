@@ -38,6 +38,7 @@ object Env {
         Rest.API = fake.api
         Rest.CDN = fake.cdn
         Gateway.URL = fake.gateway
+        app.metrocord.net.RemoteAuth.URL = fake.remoteAuth
         Client.init(ApplicationProvider.getApplicationContext())
         app.metrocord.Log.verbose = true
         if (!logged || Client.token == null) {

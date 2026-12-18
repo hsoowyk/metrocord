@@ -46,6 +46,44 @@ class FakeDiscord : AutoCloseable {
     val api get() = "$base/api/v9"
     val cdn get() = "$base/cdn"
     val gateway get() = base.replace("http", "ws") + "/gateway?encoding=json&v=9&compress=zlib-stream"
+    val remoteAuth get() = base.replace("http", "ws") + "/ra-gateway/?v=2"
+
+    // ---------------------------------------------------------- login por QR (remote auth)
+    @Volatile var raPublicKey: java.security.PublicKey? = null
+    @Volatile var raOrigin: String? = null
+    val raToken = "token-do-qr"
+    private val oaep = javax.crypto.spec.OAEPParameterSpec("SHA-256", "MGF1", java.security.spec.MGF1ParameterSpec.SHA256, javax.crypto.spec.PSource.PSpecified.DEFAULT)
+    fun raEncrypt(b: ByteArray): String = java.util.Base64.getEncoder().encodeToString(
+        javax.crypto.Cipher.getInstance("RSA/ECB/OAEPPadding").apply { init(javax.crypto.Cipher.ENCRYPT_MODE, raPublicKey, oaep) }.doFinal(b))
+
+    private inner class RemoteAuthListener : WebSocketListener() {
+        private val nonce = ByteArray(32).also { java.security.SecureRandom().nextBytes(it) }
+        private fun b64url(b: ByteArray) = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(b)
+        override fun onOpen(webSocket: WebSocket, response: Response) {
+            webSocket.send(Fx.o("op" to "hello", "heartbeat_interval" to 41250, "timeout_ms" to 120000).toString())
+        }
+        override fun onMessage(webSocket: WebSocket, text: String) {
+            val o = JSONObject(text)
+            when (o.getString("op")) {
+                "init" -> {
+                    val spki = java.util.Base64.getDecoder().decode(o.getString("encoded_public_key"))
+                    raPublicKey = java.security.KeyFactory.getInstance("RSA").generatePublic(java.security.spec.X509EncodedKeySpec(spki))
+                    webSocket.send(Fx.o("op" to "nonce_proof", "encrypted_nonce" to raEncrypt(nonce)).toString())
+                }
+                "nonce_proof" -> {
+                    if (o.getString("nonce") != b64url(nonce)) { webSocket.close(4002, "handshake"); return }
+                    val fp = b64url(java.security.MessageDigest.getInstance("SHA-256").digest(raPublicKey!!.encoded))
+                    webSocket.send(Fx.o("op" to "pending_remote_init", "fingerprint" to fp).toString())
+                    Thread {
+                        Thread.sleep(150)
+                        webSocket.send(Fx.o("op" to "pending_ticket", "encrypted_user_payload" to raEncrypt("1000:0:av1000:kywoosh".toByteArray())).toString())
+                        Thread.sleep(150)
+                        webSocket.send(Fx.o("op" to "pending_login", "ticket" to "ticket-qr").toString())
+                    }.start()
+                }
+            }
+        }
+    }
 
     fun start(): FakeDiscord {
         server.dispatcher = object : Dispatcher() {
@@ -74,6 +112,7 @@ class FakeDiscord : AutoCloseable {
         val url = r.url
         val path = url.encodedPath
         if (path.startsWith("/gateway")) return MockResponse.Builder().webSocketUpgrade(GatewayListener()).build()
+        if (path.startsWith("/ra-gateway")) { raOrigin = r.headers["Origin"]; return MockResponse.Builder().webSocketUpgrade(RemoteAuthListener()).build() }
         if (path.startsWith("/cdn/")) return image(path)
         val req = Req(r.method ?: "GET", path.removePrefix("/api/v9"), url.encodedQuery, r.body?.utf8() ?: "", r.headers.associate { it.first.lowercase() to it.second })
         requests.add(req)
@@ -128,6 +167,9 @@ class FakeDiscord : AutoCloseable {
                 Thread { Thread.sleep(50); dispatch("MESSAGE_DELETE", Fx.o("id" to p.split('/')[4], "channel_id" to p.split('/')[2])) }.start()
                 MockResponse.Builder().code(204).build()
             }
+            r.method == "POST" && p == "/users/@me/remote-auth/login" ->
+                if (JSONObject(r.body).optString("ticket") == "ticket-qr") json(Fx.o("encrypted_token" to raEncrypt(raToken.toByteArray()))) else json(Fx.o("code" to 50035, "message" to "ticket inválido"), 400)
+            r.method == "POST" && p == "/users/@me/remote-auth" -> json(Fx.o("handshake_token" to "hs-1"))
             r.method == "POST" && p.matches(Regex("/channels/\\d+/messages/\\d+/ack")) -> json(Fx.o("token" to "ack-token"))
             r.method == "GET" && p.matches(Regex("/users/\\d+/profile")) -> json(Fx.profile(id(2)))
             r.method == "GET" && p == "/users/@me" -> json(Fx.meUser)

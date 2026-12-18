@@ -72,7 +72,7 @@ private class MfaState(val ticket: String, val instance: String?, val totp: Bool
 
 @Composable
 fun LoginScreen() {
-    var mode by remember { mutableStateOf(0) } // 0 email, 1 token
+    var mode by remember { mutableStateOf(0) } // 0 email, 1 QR code, 2 token
     var web by remember { mutableStateOf(false) }
     var login by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -124,16 +124,18 @@ fun LoginScreen() {
                 if (m != null) { MfaForm(m, onBack = { mfa = null }, onToken = { Client.loginWith(it) }); return@Column }
                 Text("Um cliente leve do Discord", color = MaterialTheme.colorScheme.onSurfaceVariant)
 
+                SavedAccountsRow()
                 Row(horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
-                    listOf("E-mail e senha", "Token").forEachIndexed { i, label ->
+                    listOf("E-mail", "QR code", "Token").forEachIndexed { i, label ->
                         ToggleButton(
                             checked = mode == i, onCheckedChange = { mode = i; error = null },
-                            shapes = if (i == 0) ButtonGroupDefaults.connectedLeadingButtonShapes() else ButtonGroupDefaults.connectedTrailingButtonShapes(),
+                            shapes = when (i) { 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes(); 2 -> ButtonGroupDefaults.connectedTrailingButtonShapes(); else -> ButtonGroupDefaults.connectedMiddleButtonShapes() },
                         ) { Text(label) }
                     }
                 }
 
-                if (mode == 0) {
+                if (mode == 1) QrLogin { Client.loginWith(it) }
+                else if (mode == 0) {
                     OutlinedTextField(
                         login, { login = it }, label = { Text("E-mail ou telefone") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
@@ -159,7 +161,7 @@ fun LoginScreen() {
                     )
                     Button(onClick = { Client.loginWith(token) }, enabled = token.length > 20, modifier = Modifier.fillMaxWidth()) { Text("Entrar com token") }
                 }
-                FilledTonalButton(onClick = { web = true }, modifier = Modifier.fillMaxWidth()) { Text("Entrar pelo navegador (captcha / QR / passkey)") }
+                FilledTonalButton(onClick = { web = true }, modifier = Modifier.fillMaxWidth()) { Text("Entrar pelo navegador (captcha / passkey)") }
                 Text(
                     "Clientes de terceiros não são permitidos pelos Termos de Serviço do Discord. Use por sua conta e risco.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
