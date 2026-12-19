@@ -74,6 +74,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.metrocord.voice.Calls
 import app.metrocord.Client
 import app.metrocord.data.Channel
 import app.metrocord.data.ChannelType
@@ -388,12 +389,17 @@ private fun ChannelRow(app: AppState, c: Channel, threads: List<Channel>, hideMu
     val mentions = s.mentionCount(c.id)
     val voice = ChannelType.isVoice(c.type)
     val unread = !voice && s.isUnread(c) && !muted
+    val call = rememberCallAction()
     Column {
         Surface(
             shape = RoundedCornerShape(12.dp),
             color = if (selected) MaterialTheme.colorScheme.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 1.dp).clip(RoundedCornerShape(12.dp))
-                .combinedClickable(onClick = { app.openChannel(c.id) }, onLongClick = { app.show(Overlay.ChannelMenu(c.id)) }),
+                .combinedClickable(onClick = {
+                    if (!voice) app.openChannel(c.id)
+                    else if (Calls.channelId == c.id) app.push(Screen.Call)
+                    else call { Calls.join(c.guildId, c.id); app.push(Screen.Call) }
+                }, onLongClick = { app.show(Overlay.ChannelMenu(c.id)) }),
         ) {
             Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box {

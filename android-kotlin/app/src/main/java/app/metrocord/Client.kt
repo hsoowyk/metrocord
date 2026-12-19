@@ -128,6 +128,7 @@ object Client {
         Rest.token = token
         loadAccounts()
         Notifier.init(ctx)
+        app.metrocord.voice.Calls.init(ctx)
         token?.let { gateway.start(it) }
         scope.launch { while (isActive) { delay(3000); store.pruneTyping() } }
         (ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager).registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
@@ -266,6 +267,7 @@ object Client {
             Log.e("store", "falha ao processar $t", e)
             return
         }
+        if (t.startsWith("VOICE_") || t.startsWith("CALL_")) runCatching { app.metrocord.voice.Calls.onDispatch(t, d) }.onFailure { Log.e("voz", "falha em $t", it) }
         when (t) {
             "READY" -> {
                 Log.i("store", "READY: ${store.guilds.size} servidores, ${store.channels.size} canais, ${store.relationships.size} relações")
@@ -628,7 +630,8 @@ object Client {
         return JSONArray().put(a)
     }
 
-    fun voiceJoin(guildId: Long?, channelId: Long?) = gateway.voiceState(guildId, channelId, mute = true, deaf = false)
+    fun voiceJoin(guildId: Long?, channelId: Long?) { if (channelId == null) app.metrocord.voice.Calls.leave() else app.metrocord.voice.Calls.join(guildId, channelId) }
+    fun updateVoiceState(guildId: Long?, channelId: Long?, mute: Boolean, deaf: Boolean) = gateway.voiceState(guildId, channelId, mute, deaf)
 
     // ------------------------------------------------------------------
     // Comandos de aplicativos (slash commands) e componentes

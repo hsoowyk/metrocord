@@ -249,6 +249,7 @@ class Store {
                 d.optJSONObject("member")?.optJSONObject("user")?.let(::putUser)
                 if (vs.channelId == 0L) voiceStates.remove(vs.userId) else voiceStates[vs.userId] = vs
             }
+            "CALL_CREATE" -> d.optJSONArray("voice_states").each { val v = VoiceState.parse(it); if (v.channelId != 0L) voiceStates[v.userId] = v }
             "GUILD_SCHEDULED_EVENT_CREATE", "GUILD_SCHEDULED_EVENT_UPDATE" -> {
                 val e = ScheduledEvent.parse(d); events[e.guildId] = (events[e.guildId] ?: emptyList()).filterNot { it.id == e.id } + e
             }

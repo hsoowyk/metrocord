@@ -10,7 +10,7 @@ Cliente leve do Discord para Android, escrito em Kotlin com Jetpack Compose e
 
 ## Leveza
 
-- APK release de ~4 MB (dex sem compressão, ~2 MB compactado para download), R8 + shrink de recursos.
+- APK release de ~4 MB sem a biblioteca de chamadas (~7 MB com ela) (dex sem compressão, ~2 MB compactado para download), R8 + shrink de recursos.
 - Sem Retrofit, Room, Hilt, kotlinx.serialization ou biblioteca de navegação:
   OkHttp + `org.json` da plataforma + estado do Compose.
 - Uma única conexão de Gateway (JSON + zlib-stream), imagens via Coil 3 com cache em disco.
@@ -70,9 +70,28 @@ Baseadas nos endpoints documentados em [docs.discord.food](https://docs.discord.
   aparelho conectado aprova), aprovar login de outro aparelho pelo link do QR (a câmera do
   celular abre o link no app) e várias contas com troca rápida.
 
-Não implementado nesta primeira versão: chamadas de voz/vídeo e transmissão
-(exigem WebRTC/Opus, o que aumentaria muito o tamanho), loja/Nitro/cobrança e
+- **Chamadas de voz:** canais de voz de servidor, chamadas em DM e grupo (tocar,
+  atender, recusar), mudo, ensurdecer, alto-falante, anel de quem está falando,
+  pílula flutuante e serviço em primeiro plano. Usa o gateway de voz v8, UDP com
+  `aead_aes256_gcm_rtpsize`, Opus e criptografia de ponta a ponta **DAVE** (obrigatória
+  no Discord desde março de 2026) via [libdave](https://github.com/discord/libdave),
+  com o código de privacidade para conferir com os outros participantes.
+
+Não implementado ainda: vídeo e transmissão de tela, loja/Nitro/cobrança e
 endpoints de desenvolvedor de aplicativos.
+
+## Biblioteca nativa (chamadas)
+
+`app/src/main/jniLibs/arm64-v8a/libmetrodave.so` (~2,7 MB) junta libdave, mlspp,
+BoringSSL e Opus, com uma camada JNI própria em `native/jni`. Para recompilar (NDK r29
+e CMake 3.31 no SDK):
+
+```sh
+native/build-dave.sh   # baixa as versões fixadas, compila e copia .so + licenças
+```
+
+Só há build arm64-v8a; em aparelhos de 32 bits o app funciona sem chamadas. As
+licenças (MIT, BSD-2, ISC/OpenSSL, BSD-3) ficam em `app/src/main/assets/licenses/`.
 
 ## Depuração
 
@@ -90,6 +109,9 @@ Os testes rodam na JVM com Robolectric, sem emulador, contra um **servidor Disco
   edição, exclusão, reações, ack, digitação e presença.
 - `ApiCoverageTest`: chama cada função de `Api` e confere método + rota com os endpoints
   do discord.food; gera `app/build/reports/api-coverage.md`.
+- `VoiceTest`/`VoiceSessionTest`: RTP cifrado (ida, volta, extensão, adulteração),
+  descoberta de IP, código de privacidade (vetor da libdave) e o fluxo completo do
+  gateway de voz + UDP contra um servidor de voz falso.
 - `ScreensTest`: abre todas as telas (e gestos) e salva capturas em `app/build/shots/`.
 
 ```sh

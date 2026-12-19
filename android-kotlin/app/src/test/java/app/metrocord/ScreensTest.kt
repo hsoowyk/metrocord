@@ -6,6 +6,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasScrollToNodeAction
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -26,6 +27,7 @@ import app.metrocord.ui.LoginScreen
 import app.metrocord.ui.MetrocordTheme
 import app.metrocord.ui.Overlay
 import app.metrocord.ui.Screen
+import app.metrocord.voice.Calls
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import org.junit.Before
@@ -332,6 +334,56 @@ class ScreensTest {
         Env.waitUntil(what = "finish") { Env.requestsSince(mark).any { it.path == "/users/@me/remote-auth/finish" } }
         val fin = org.json.JSONObject(Env.requestsSince(mark).first { it.path == "/users/@me/remote-auth/finish" }.body)
         assertEquals("hs-1", fin.getString("handshake_token"))
+    }
+
+    private fun withCalls(block: () -> Unit) {
+        org.robolectric.Shadows.shadowOf(rule.activity.application).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
+        Calls.forceSupported = true
+        try { block() } finally { rule.runOnUiThread { Calls.leave(); Calls.ringing.clear() }; Calls.forceSupported = false }
+    }
+
+    private fun voiceOps(channel: Long?) = Env.fake.gatewayOps.filter { it.optInt("op") == 4 }.map { it.getJSONObject("d") }
+        .filter { if (channel == null) it.isNull("channel_id") else it.optString("channel_id") == channel.toString() }
+
+    @Test fun voiceChannelCall() = withCalls {
+        val app = home { it.openChannel(Fx.GENERAL) }
+        rule.runOnUiThread { Calls.join(Fx.GUILD, Fx.VOICE); app.push(Screen.Call) }
+        Env.waitUntil(what = "op 4") { voiceOps(Fx.VOICE).isNotEmpty() }
+        assertEquals(Fx.GUILD.toString(), voiceOps(Fx.VOICE).last().getString("guild_id"))
+        rule.onNodeWithText("Entrando…").assertExists()
+        shot("9h_chamada_voz")
+        rule.onNodeWithContentDescription("Desligar microfone").performClick()
+        settle(200)
+        assertTrue(Calls.muted)
+        rule.onNodeWithContentDescription("Ligar microfone").performClick()
+        rule.onNodeWithContentDescription("Desligar").performClick()
+        Env.waitUntil(what = "saiu") { voiceOps(null).isNotEmpty() }
+        assertEquals(null, Calls.channelId)
+    }
+
+    @Test fun dmCallButton() = withCalls {
+        val mark = Env.fake.requests.size
+        val app = home { it.openChannel(Fx.DM_ANNE) }
+        msg(Fx.DM_ANNE) { true }
+        rule.onNodeWithContentDescription("Ligar").performClick()
+        Env.waitUntil(what = "ring") { Env.requestsSince(mark).any { it.path == "/channels/${Fx.DM_ANNE}/call/ring" } }
+        assertTrue(voiceOps(Fx.DM_ANNE).isNotEmpty())
+        settle()
+        assertEquals(Screen.Call, app.stack.lastOrNull())
+        back()
+        shot("9i_chamada_pilula")
+        rule.onNodeWithText("Entrando…", substring = true).assertExists()
+    }
+
+    @Test fun incomingCall() = withCalls {
+        val mark = Env.fake.requests.size
+        home { it.openChannel(Fx.GENERAL) }
+        settle()
+        rule.runOnUiThread { Calls.ringing[Fx.DM_ANNE] = listOf(s.me!!.id) }
+        shot("9j_chamada_recebida")
+        rule.onNodeWithText("Atender").assertExists()
+        rule.onNodeWithText("Recusar").performClick()
+        Env.waitUntil(what = "stop-ringing") { Env.requestsSince(mark).any { it.path == "/channels/${Fx.DM_ANNE}/call/stop-ringing" } }
     }
 
     @Test @Config(qualifiers = "w1000dp-h700dp-mdpi") fun tablet() { home { it.openChannel(Fx.GENERAL) }; msg(Fx.GENERAL) { true }; shot("90_tablet", 1500) }

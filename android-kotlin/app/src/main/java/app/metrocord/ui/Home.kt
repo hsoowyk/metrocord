@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.AlternateEmail
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.Menu
@@ -71,6 +72,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.metrocord.voice.Calls
 import app.metrocord.Client
 import app.metrocord.data.ChannelType
 import app.metrocord.net.Gateway
@@ -102,6 +104,8 @@ fun HomeScreen(app: AppState) {
             if (screen != null) Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) { StackScreen(app, screen) }
         }
         Overlays(app)
+        CallPill(app, Modifier.align(Alignment.TopCenter))
+        IncomingCallDialog(app)
     }
 }
 
@@ -123,6 +127,7 @@ private fun StackScreen(app: AppState, s: Screen) {
         Screen.Logs -> LogsScreen(app)
         Screen.TwoFactor -> TwoFactorScreen(app)
         is Screen.Onboarding -> OnboardingScreen(app, s.guildId)
+        Screen.Call -> CallScreen(app)
     }
 }
 
@@ -225,6 +230,13 @@ private fun MainPane(app: AppState, snackbar: SnackbarHostState, onMenu: () -> U
                         if (ch != null && !app.showFriends) {
                             if (ch.guildId != null && !ch.isThread && (ch.type == ChannelType.TEXT || ch.type == ChannelType.ANNOUNCEMENT))
                                 IconButton(onClick = { app.push(Screen.Threads(ch.id)) }) { Icon(Icons.Default.Forum, "Threads") }
+                            if (ch.guildId == null) {
+                                val call = rememberCallAction()
+                                IconButton(onClick = {
+                                    if (Calls.channelId == ch.id) app.push(Screen.Call)
+                                    else call { Calls.startDmCall(ch.id); app.push(Screen.Call) }
+                                }) { Icon(Icons.Default.Call, "Ligar") }
+                            }
                             IconButton(onClick = { app.push(Screen.Search(ch.guildId, if (ch.guildId == null) ch.id else null)) }) { Icon(Icons.Default.Search, "Buscar") }
                             if (showMenu || !wideMembers) IconButton(onClick = { if (showMenu) app.push(Screen.Members(ch.guildId, ch.id)) else onMenu() }) { Icon(Icons.Default.People, "Membros") }
                             else IconButton(onClick = onMenu) { Icon(Icons.Default.People, "Ocultar membros", tint = MaterialTheme.colorScheme.primary) }
