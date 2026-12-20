@@ -77,8 +77,31 @@ Baseadas nos endpoints documentados em [docs.discord.food](https://docs.discord.
   no Discord desde março de 2026) via [libdave](https://github.com/discord/libdave),
   com o código de privacidade para conferir com os outros participantes.
 
-Não implementado ainda: vídeo e transmissão de tela, loja/Nitro/cobrança e
-endpoints de desenvolvedor de aplicativos.
+- **Palco e efeitos:** pedir para falar / baixar a mão, subir ao palco, virar ouvinte,
+  tema do palco; soundboard (sons padrão e do servidor, tocados para todos) e reações
+  rápidas em emoji na chamada; menu do participante (convidar para falar, mover para a
+  plateia, silenciar/ensurdecer no servidor, desconectar).
+- **Conta (extra):** aplicativos autorizados (revogar), Nitro (assinaturas, impulsos:
+  aplicar/remover/reativar, presentes criados, histórico de pagamentos, resgatar
+  `discord.gift`), situação da conta (Central de Segurança, violações e pedido de
+  revisão), links de amizade, preferências de e-mail, telefone (adicionar por SMS e
+  remover), pedir cópia dos dados e Central da Família.
+- **Servidor (extra):** solicitações de entrada (aprovar/recusar com motivo), nível de
+  MFA da moderação, link personalizado, widget, tela de boas-vindas, soundboard do
+  servidor (enviar/apagar sons), impulsos, estatísticas (engajamento e crescimento),
+  banir vários de uma vez, tags de fórum, remover uma reação de todos.
+- **Descobrir:** missões (aceitar e resgatar recompensa), diretório de apps e bots
+  (adicionar a um servidor ou à sua conta), resumos de conversa, membros da thread,
+  quem votou em cada opção de enquete.
+- **Todos os endpoints:** cada um dos 975 endpoints do discord.food tem uma função
+  (`net/Api.kt` à mão, `net/Endpoints.kt` gerado por `tools/gen_endpoints.py`), e
+  Configurações → Avançado → **Explorador da API** lista todos, com busca, e chama
+  qualquer um com parâmetros, consulta e corpo JSON.
+
+Não implementado na interface: vídeo e transmissão de tela, compras na loja e as
+ferramentas de desenvolvedor de aplicativos (essas rotas ficam acessíveis pelo
+Explorador da API). Tradução por IA não existe porque os endpoints `/ai/*` são só
+para funcionários do Discord.
 
 ## Biblioteca nativa (chamadas)
 
@@ -107,12 +130,16 @@ Os testes rodam na JVM com Robolectric, sem emulador, contra um **servidor Disco
 
 - `GatewayStoreTest`: READY, mensagens ao vivo, resume, sessão nova, envio otimista,
   edição, exclusão, reações, ack, digitação e presença.
-- `ApiCoverageTest`: chama cada função de `Api` e confere método + rota com os endpoints
-  do discord.food; gera `app/build/reports/api-coverage.md`.
+- `ApiCoverageTest`: chama cada função de `Api` e `Endpoints` e confere método + rota com
+  os endpoints do discord.food (`app/src/main/assets/endpoints.tsv`); falha se algum
+  endpoint ficar sem função. Gera `app/build/reports/api-coverage.md`.
 - `VoiceTest`/`VoiceSessionTest`: RTP cifrado (ida, volta, extensão, adulteração),
   descoberta de IP, código de privacidade (vetor da libdave) e o fluxo completo do
   gateway de voz + UDP contra um servidor de voz falso.
 - `ScreensTest`: abre todas as telas (e gestos) e salva capturas em `app/build/shots/`.
+- `ExtrasTest`: telas e ações das funções extras (Nitro, situação da conta, solicitações
+  de entrada, estatísticas, missões, diretório de apps, explorador da API, palco,
+  soundboard), conferindo as requisições enviadas.
 
 ```sh
 ./gradlew :app:testDebugUnitTest

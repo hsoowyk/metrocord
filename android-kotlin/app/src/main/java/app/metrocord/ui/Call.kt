@@ -64,6 +64,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import app.metrocord.net.Api
 import app.metrocord.Client
 import app.metrocord.data.ChannelType
 import app.metrocord.voice.Calls
@@ -121,11 +122,19 @@ fun CallScreen(app: AppState) {
     val me = s.me
     val inCall = s.voiceStates.values.filter { it.channelId == Calls.channelId }.map { it.userId }.toMutableSet()
     me?.let { inCall += it.id }
+    val stage = ch?.type == ChannelType.STAGE
+    // No palco, quem fala vem primeiro e quem pediu para falar logo depois.
+    val ordered = inCall.sortedWith(compareBy({ s.voiceStates[it]?.suppress == true }, { s.voiceStates[it]?.requestToSpeak == null }))
+    var menuFor by remember { mutableStateOf<Long?>(null) }
+    var topic by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(ch?.id) { if (stage && ch != null) topic = runCatching { Api.stageInstance(ch.id).optString("topic").ifBlank { null } }.getOrNull() }
+    menuFor?.let { uid -> ParticipantMenu(uid, { menuFor = null }) { app.show(Overlay.Profile(uid, ch?.guildId)) } }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainerLowest) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(ch?.let { (if (it.guildId != null) "🔊 " else "") + s.channelName(it) } ?: "Chamada", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    topic?.let { Text(it, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis) }
                     Text(phaseText(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 }
                 Surface(shape = RoundedCornerShape(50), color = if (Calls.e2ee) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -137,14 +146,19 @@ fun CallScreen(app: AppState) {
                 }
             }
             LazyVerticalGrid(GridCells.Adaptive(140.dp), Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(inCall.toList(), key = { it }) { uid ->
+                items(ordered, key = { it }) { uid ->
                     val talking = now - Calls.lastHeard(uid) < 400
                     val vs = s.voiceStates[uid]
                     val mutedNow = if (uid == me?.id) Calls.muted else vs?.mute == true
                     val ring by animateDpAsState(if (talking) 3.dp else 0.dp, label = "falando")
-                    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                    val effect = Calls.effects[uid]?.takeIf { now - it.second < 3000 }?.first
+                    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.clip(RoundedCornerShape(20.dp)).clickable { menuFor = uid }) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Box(Modifier.size(84.dp).then(if (ring > 0.dp) Modifier.border(ring, Color(0xFF43A047), CircleShape) else Modifier).padding(5.dp)) { Avatar(s.users[uid], 74.dp) }
+                            if (stage) Text(when { vs?.suppress != true -> "No palco"; vs.requestToSpeak != null -> "✋ Pediu para falar"; else -> "Plateia" }, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                            Box(Modifier.size(84.dp).then(if (ring > 0.dp) Modifier.border(ring, Color(0xFF43A047), CircleShape) else Modifier).padding(5.dp)) {
+                                Avatar(s.users[uid], 74.dp)
+                                if (effect != null) Text(effect, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.align(Alignment.TopEnd))
+                            }
                             Spacer(Modifier.height(8.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 if (mutedNow) Icon(Icons.Default.MicOff, "Microfone desligado", Modifier.size(16.dp), tint = MaterialTheme.colorScheme.error)
@@ -154,6 +168,7 @@ fun CallScreen(app: AppState) {
                     }
                 }
             }
+            CallActionsRow()
             Row(Modifier.fillMaxWidth().padding(20.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                 FilledTonalIconToggleButton(!Calls.muted, { Calls.toggleMute() }, Modifier.size(60.dp)) {
                     Icon(if (Calls.muted) Icons.Default.MicOff else Icons.Default.Mic, if (Calls.muted) "Ligar microfone" else "Desligar microfone")

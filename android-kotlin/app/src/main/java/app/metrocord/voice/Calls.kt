@@ -31,6 +31,8 @@ object Calls {
     var lastError by mutableStateOf<String?>(null)
     /** Chamadas tocando em DMs: canal → quem está sendo chamado. */
     val ringing = mutableStateMapOf<Long, List<Long>>()
+    /** Último efeito (emoji) de cada participante, com a hora, para mostrar sobre o avatar. */
+    val effects = mutableStateMapOf<Long, Pair<String, Long>>()
 
     private lateinit var ctx: Context
     private var voiceSessionId: String? = null
@@ -103,6 +105,28 @@ object Calls {
         channelId?.let { Client.updateVoiceState(guildId, it, muted, deafened) }
     }
 
+    fun sendEffect(emoji: String) {
+        val ch = channelId ?: return
+        Client.act { app.metrocord.net.Endpoints.sendVoiceChannelEffect(ch, json("emoji_name" to emoji, "animation_type" to 1, "animation_id" to 0)) }
+    }
+
+    fun sendSound(soundId: Long, sourceGuildId: Long?) {
+        val ch = channelId ?: return
+        Client.act { app.metrocord.net.Endpoints.sendSoundboardSound(ch, json("sound_id" to soundId.toString(), "source_guild_id" to sourceGuildId?.toString())) }
+    }
+
+    /** Palco: levantar a mão (ou baixar). */
+    fun requestToSpeak(raise: Boolean) {
+        val ch = channelId ?: return; val g = guildId ?: return
+        Client.act { app.metrocord.net.Endpoints.modifyCurrentUserVoiceState(g, json("channel_id" to ch.toString(), "request_to_speak_timestamp" to if (raise) java.time.Instant.now().toString() else null)) }
+    }
+
+    /** Palco: virar ouvinte (ou falar, para quem tem permissão). */
+    fun setSuppressed(suppress: Boolean) {
+        val ch = channelId ?: return; val g = guildId ?: return
+        Client.act { app.metrocord.net.Endpoints.modifyCurrentUserVoiceState(g, json("channel_id" to ch.toString(), "suppress" to suppress)) }
+    }
+
     fun toggleSpeaker() { speaker = !speaker; engine?.speaker = speaker }
 
     /** Eventos do gateway principal relevantes para voz. Chamado na thread principal. */
@@ -131,6 +155,13 @@ object Calls {
                 val ch = d.optString("channel_id").toLongOrNull() ?: return
                 val list = d.optJSONArray("ringing")?.let { a -> (0 until a.length()).mapNotNull { a.optString(it).toLongOrNull() } }.orEmpty()
                 if (me in list && channelId != ch) ringing[ch] = list else ringing.remove(ch)
+            }
+            "VOICE_CHANNEL_EFFECT_SEND" -> {
+                if (d.optString("channel_id").toLongOrNull() != channelId) return
+                val uid = d.optString("user_id").toLongOrNull() ?: return
+                d.optJSONObject("emoji")?.let { e -> effects[uid] = (e.optString("name").takeIf { it.isNotBlank() && it != "null" } ?: "✨") to System.currentTimeMillis() }
+                // O soundboard é tocado por cada cliente ao receber o efeito.
+                d.optString("sound_id").toLongOrNull()?.takeIf { !deafened }?.let { app.metrocord.ui.playSound(it, d.optDouble("sound_volume", 1.0).toFloat()) }
             }
             "CALL_DELETE" -> {
                 val ch = d.optString("channel_id").toLongOrNull() ?: return

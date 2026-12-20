@@ -1,5 +1,7 @@
 package app.metrocord.ui
 
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.SwitchAccount
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.foundation.background
@@ -243,6 +245,8 @@ fun YouTab(app: AppState) {
         item { YouRow(Icons.Default.People, "Amigos") { app.openFriends() } }
         item { YouRow(Icons.Default.AlternateEmail, "Menções") { app.push(Screen.Mentions) } }
         item { YouRow(Icons.Default.Bookmark, "Mensagens salvas") { app.push(Screen.Saved) } }
+        item { YouRow(Icons.Default.EmojiEvents, "Missões") { app.push(Screen.Quests) } }
+        item { YouRow(Icons.Default.Apps, "Aplicativos e bots") { app.push(Screen.Apps(null)) } }
         item { YouRow(Icons.Default.Settings, "Configurações") { app.push(Screen.Settings) } }
         item { YouRow(Icons.Default.BugReport, "Depuração e logs") { app.push(Screen.Logs) } }
         item { YouRow(Icons.Default.QrCodeScanner, "Entrar em outro aparelho (QR code)") { app.show(Overlay.ScanQr) } }

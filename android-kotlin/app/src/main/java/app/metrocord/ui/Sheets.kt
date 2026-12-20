@@ -1,5 +1,8 @@
 package app.metrocord.ui
 
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Summarize
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Tune
 import android.widget.VideoView
 import androidx.compose.foundation.background
@@ -305,6 +308,9 @@ private fun ReactionsSheet(app: AppState, m: Message) {
         PrimaryScrollableTabRow(selectedTabIndex = tab.coerceAtMost(reactions.lastIndex), edgePadding = 8.dp) {
             reactions.forEachIndexed { i, r -> Tab(tab == i, { tab = i }, text = { Row(verticalAlignment = Alignment.CenterVertically) { EmojiImage(r.emoji, 18.dp); Text(" ${r.count}") } }) }
         }
+        if (canManage && reactions.getOrNull(tab) != null) TextButton(onClick = {
+            val r = reactions[tab]; Client.act("Reação removida de todos") { Api.removeReactionEmoji(m.channelId, m.id, r.emoji.apiName); users.clear() }
+        }, modifier = Modifier.padding(horizontal = 8.dp)) { Text("Remover esta reação de todos", color = MaterialTheme.colorScheme.error) }
         if (loading) Loading()
         LazyColumn(Modifier.heightIn(max = 480.dp)) {
             items(users, key = { it.id }) { u ->
@@ -575,6 +581,7 @@ private fun GuildMenu(app: AppState, guildId: Long) {
             item { MenuItem(Icons.Default.Edit, "Editar perfil no servidor") { nick = true } }
             item { MenuItem(Icons.Default.Search, "Buscar no servidor") { app.dismiss(); app.push(Screen.Search(guildId, null)) } }
             item { MenuItem(Icons.Default.Forum, "Eventos") { app.dismiss(); app.push(Screen.Events(guildId)) } }
+            if (manage) item { MenuItem(Icons.Default.Apps, "Adicionar app ou bot") { app.dismiss(); app.push(Screen.Apps(guildId)) } }
             if (s.guilds[guildId]?.features?.contains("GUILD_ONBOARDING") == true) item { MenuItem(Icons.Default.Tune, "Canais e cargos") { app.dismiss(); app.push(Screen.Onboarding(guildId)) } }
             if (s.can(guildId, null, Perm.MANAGE_CHANNELS)) item { MenuItem(Icons.Default.Edit, "Criar canal") { app.show(Overlay.CreateChannel(guildId, null)) } }
             if (manage) item { MenuItem(Icons.Default.Edit, "Configurações do servidor") { app.dismiss(); app.push(Screen.GuildSettings(guildId)) } }
@@ -643,7 +650,11 @@ private fun ChannelMenu(app: AppState, channelId: Long) {
     val c = s.channels[channelId] ?: return
     var invite by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var summaries by remember { mutableStateOf(false) }
+    var threadMembers by remember { mutableStateOf(false) }
     val gid = c.guildId
+    if (summaries) { SummariesSheet(app, channelId) { summaries = false; app.dismiss() }; return }
+    if (threadMembers) { ThreadMembersSheet(app, channelId) { threadMembers = false; app.dismiss() }; return }
     Sheet({ app.dismiss() }) {
         Row(Modifier.padding(horizontal = 24.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(channelIcon(c), null); Text("  " + s.channelName(c), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -652,6 +663,8 @@ private fun ChannelMenu(app: AppState, channelId: Long) {
             item { MenuItem(Icons.Default.MarkChatUnread, "Marcar como lido") { Client.markRead(channelId); app.dismiss() } }
             item { MenuItem(Icons.Default.Campaign, "Notificações") { app.show(Overlay.Notifications(gid, channelId)) } }
             if (gid != null && s.can(gid, channelId, Perm.CREATE_INVITE) && c.type != ChannelType.CATEGORY) item { MenuItem(Icons.Default.Link, "Convidar para o canal") { invite = true } }
+            if (gid != null && (c.type == ChannelType.TEXT || c.isThread)) item { MenuItem(Icons.Default.Summarize, "Resumos da conversa") { summaries = true } }
+            if (c.isThread) item { MenuItem(Icons.Default.People, "Membros da thread") { threadMembers = true } }
             if (c.isThread) item {
                 MenuItem(Icons.Default.Forum, if (c.joined) "Sair da thread" else "Entrar na thread") {
                     Client.act { if (c.joined) Api.leaveThread(c.id) else Api.joinThread(c.id); s.channels[c.id] = c.copy(joined = !c.joined) }; app.dismiss()

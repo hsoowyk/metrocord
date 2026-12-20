@@ -22,6 +22,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.RocketLaunch
+import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.HowToReg
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Block
@@ -101,6 +106,11 @@ private enum class GPage(val title: String, val icon: ImageVector, val perm: Lon
     AUDIT("Registro de auditoria", Icons.Default.History, Perm.VIEW_AUDIT_LOG),
     PRUNE("Remover inativos", Icons.Default.ContentCut, Perm.KICK),
     TEMPLATES("Modelo do servidor", Icons.Default.ContentCopy, Perm.MANAGE_GUILD),
+    JOIN_REQUESTS("Solicitações de entrada", Icons.Default.HowToReg, Perm.KICK),
+    COMMUNITY("Segurança, link, widget e boas-vindas", Icons.Default.Public, Perm.MANAGE_GUILD),
+    SOUNDBOARD("Soundboard", Icons.Default.GraphicEq, Perm.MANAGE_EXPRESSIONS),
+    BOOSTS("Impulsos", Icons.Default.RocketLaunch, Perm.MANAGE_GUILD),
+    ANALYTICS("Estatísticas", Icons.Default.Insights, Perm.VIEW_GUILD_ANALYTICS),
 }
 
 @Composable
@@ -128,6 +138,11 @@ fun GuildSettingsScreen(app: AppState, guildId: Long) {
                     GPage.AUDIT -> AuditLog(guildId)
                     GPage.PRUNE -> Prune(guildId)
                     GPage.TEMPLATES -> Templates(guildId)
+                    GPage.JOIN_REQUESTS -> JoinRequestsPage(guildId)
+                    GPage.COMMUNITY -> CommunityPage(s.guilds[guildId] ?: g)
+                    GPage.SOUNDBOARD -> SoundboardAdminPage(guildId)
+                    GPage.BOOSTS -> BoostsPage(s.guilds[guildId] ?: g)
+                    GPage.ANALYTICS -> AnalyticsPage(guildId)
                 }
             }
         }
@@ -339,12 +354,17 @@ private fun Bans(guildId: Long) {
     val list = remember { mutableStateListOf<Pair<User, String?>>() }
     var loading by remember { mutableStateOf(true) }
     var q by remember { mutableStateOf("") }
+    var bulk by remember { mutableStateOf(false) }
+    if (bulk) BulkBanDialog(guildId, { bulk = false }) { bulk = false }
     LaunchedEffect(Unit) {
         runCatching { Api.bans(guildId) }.onSuccess { a -> list.addAll(a.map { s.putUser(it.getJSONObject("user")) to it.str("reason") }) }.onFailure { Client.toast(Client.errorText(it)) }
         loading = false
     }
     Column {
-        OutlinedTextField(q, { q = it }, placeholder = { Text("Buscar banidos") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(12.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(q, { q = it }, placeholder = { Text("Buscar banidos") }, singleLine = true, modifier = Modifier.weight(1f).padding(12.dp))
+            if (s.can(guildId, null, Perm.MANAGE_GUILD)) TextButton(onClick = { bulk = true }) { Text("Banir vários") }
+        }
         LazyColumn {
             if (loading) item { Loading() } else if (list.isEmpty()) item { Empty("Ninguém foi banido.") }
             items(list.filter { q.isBlank() || it.first.username.contains(q, true) }, key = { it.first.id }) { (u, reason) ->
@@ -691,6 +711,7 @@ fun ChannelSettingsScreen(app: AppState, channelId: Long) {
                     }
                 }) { Text("Salvar") }
             }
+            item { ForumTagsSection(channelId) }
             if (!c.isThread) item { OverwritesSection(s.channels[channelId] ?: c) }
             if (c.type == ChannelType.ANNOUNCEMENT) item {
                 HorizontalDivider()

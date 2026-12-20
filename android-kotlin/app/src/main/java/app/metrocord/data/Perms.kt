@@ -18,7 +18,14 @@ object Perm {
     const val READ_HISTORY = 1L shl 16
     const val MENTION_EVERYONE = 1L shl 17
     const val EXTERNAL_EMOJIS = 1L shl 18
+    const val VIEW_GUILD_ANALYTICS = 1L shl 19
     const val CONNECT = 1L shl 20
+    const val SPEAK = 1L shl 21
+    const val MUTE_MEMBERS = 1L shl 22
+    const val DEAFEN_MEMBERS = 1L shl 23
+    const val MOVE_MEMBERS = 1L shl 24
+    const val REQUEST_TO_SPEAK = 1L shl 32
+    const val USE_SOUNDBOARD = 1L shl 42
     const val CHANGE_NICKNAME = 1L shl 26
     const val MANAGE_NICKNAMES = 1L shl 27
     const val MANAGE_ROLES = 1L shl 28
@@ -48,7 +55,9 @@ object Perm {
         EXTERNAL_EMOJIS to "Usar emojis externos", MENTION_EVERYONE to "Mencionar @everyone", MANAGE_MESSAGES to "Gerenciar mensagens",
         PIN_MESSAGES to "Fixar mensagens", MANAGE_THREADS to "Gerenciar threads", READ_HISTORY to "Ver histórico",
         USE_COMMANDS to "Usar comandos", SEND_POLLS to "Criar enquetes", SEND_VOICE_MESSAGES to "Enviar mensagens de voz",
-        CONNECT to "Conectar (voz)",
+        CONNECT to "Conectar (voz)", SPEAK to "Falar (voz)", MUTE_MEMBERS to "Silenciar membros", DEAFEN_MEMBERS to "Ensurdecer membros",
+        MOVE_MEMBERS to "Mover membros", REQUEST_TO_SPEAK to "Pedir para falar (palco)", USE_SOUNDBOARD to "Usar soundboard",
+        VIEW_GUILD_ANALYTICS to "Ver estatísticas do servidor",
     )
 
     fun base(guild: Guild, roles: Map<Long, Role>, member: Member?, userId: Long): Long {

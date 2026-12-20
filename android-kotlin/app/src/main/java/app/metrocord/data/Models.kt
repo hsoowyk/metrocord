@@ -576,12 +576,16 @@ data class Relationship(val id: Long, val type: Int, val nickname: String?, val 
 }
 
 @Immutable
-data class VoiceState(val userId: Long, val channelId: Long, val guildId: Long?, val mute: Boolean, val deaf: Boolean, val video: Boolean, val stream: Boolean) {
+data class VoiceState(
+    val userId: Long, val channelId: Long, val guildId: Long?, val mute: Boolean, val deaf: Boolean, val video: Boolean, val stream: Boolean,
+    val suppress: Boolean = false, val requestToSpeak: String? = null, val serverMute: Boolean = false, val serverDeaf: Boolean = false,
+) {
     companion object {
         fun parse(o: JSONObject, guildId: Long? = null) = VoiceState(
             o.id("user_id"), o.id("channel_id"), o.idOrNull("guild_id") ?: guildId,
             o.optBoolean("self_mute") || o.optBoolean("mute"), o.optBoolean("self_deaf") || o.optBoolean("deaf"),
             o.optBoolean("self_video"), o.optBoolean("self_stream"),
+            o.optBoolean("suppress"), o.str("request_to_speak_timestamp"), o.optBoolean("mute"), o.optBoolean("deaf"),
         )
     }
 }

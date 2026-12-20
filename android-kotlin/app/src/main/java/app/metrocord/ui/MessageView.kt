@@ -539,6 +539,8 @@ private fun PollView(m: Message, p: Poll) {
     val voted = p.answers.any { it.meVoted }
     val ended = p.finalized || (p.expiry in 1..System.currentTimeMillis())
     var showResults by remember(m.id) { mutableStateOf(false) }
+    var voters by remember(m.id) { mutableStateOf<app.metrocord.data.PollAnswer?>(null) }
+    voters?.let { a -> PollVotersDialog(m.channelId, m.id, a.id, a.text, m.guildId) { voters = null } }
     val results = voted || ended || showResults
     Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.padding(vertical = 4.dp).widthIn(max = 440.dp)) {
         Column(Modifier.padding(14.dp)) {
@@ -550,7 +552,7 @@ private fun PollView(m: Message, p: Poll) {
                 val isSel = a.id in selected
                 Surface(
                     onClick = {
-                        if (results) return@Surface
+                        if (results) { voters = a; return@Surface }
                         if (p.multiselect) { if (isSel) selected.remove(a.id) else selected.add(a.id) } else { selected.clear(); selected.add(a.id) }
                     },
                     shape = RoundedCornerShape(12.dp),

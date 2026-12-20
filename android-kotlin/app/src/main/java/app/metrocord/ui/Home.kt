@@ -128,6 +128,9 @@ private fun StackScreen(app: AppState, s: Screen) {
         Screen.TwoFactor -> TwoFactorScreen(app)
         is Screen.Onboarding -> OnboardingScreen(app, s.guildId)
         Screen.Call -> CallScreen(app)
+        Screen.ApiExplorer -> ApiExplorerScreen(app)
+        Screen.Quests -> QuestsScreen(app)
+        is Screen.Apps -> AppDirectoryScreen(app, s.guildId)
     }
 }
 

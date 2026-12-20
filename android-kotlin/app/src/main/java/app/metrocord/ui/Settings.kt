@@ -20,6 +20,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.Api
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.VerifiedUser
+import androidx.compose.material.icons.filled.RocketLaunch
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Brush
@@ -72,6 +78,11 @@ private enum class Page(val title: String, val icon: ImageVector) {
     PRIVACY("Privacidade e segurança", Icons.Default.Shield),
     SESSIONS("Dispositivos", Icons.Default.Devices),
     CONNECTIONS("Conexões", Icons.Default.Link),
+    APPS("Aplicativos autorizados", Icons.Default.Apps),
+    NITRO("Nitro, impulsos e presentes", Icons.Default.RocketLaunch),
+    STANDING("Situação da conta", Icons.Default.VerifiedUser),
+    FRIEND_INVITES("Links de amizade", Icons.Default.PersonAdd),
+    EMAILS("E-mails", Icons.Default.Email),
     APPEARANCE("Aparência", Icons.Default.Brush),
     NOTIFICATIONS("Notificações", Icons.Default.Notifications),
     ADVANCED("Avançado", Icons.Default.Code),
@@ -92,6 +103,11 @@ fun SettingsScreen(app: AppState) {
                     Page.PRIVACY -> PrivacyPage()
                     Page.SESSIONS -> SessionsPage()
                     Page.CONNECTIONS -> ConnectionsPage()
+                    Page.APPS -> AuthorizedAppsPage()
+                    Page.NITRO -> NitroPage()
+                    Page.STANDING -> StandingPage()
+                    Page.FRIEND_INVITES -> FriendInvitesPage()
+                    Page.EMAILS -> EmailSettingsPage()
                     Page.APPEARANCE -> AppearancePage()
                     Page.NOTIFICATIONS -> NotificationsPage()
                     Page.ADVANCED -> AdvancedPage(app)
@@ -169,7 +185,7 @@ private fun AccountPage(app: AppState) {
         item { ListItem(headlineContent = { Text("Nome exibido") }, supportingContent = { Text(me.globalName ?: "—") }, modifier = Modifier.clickable { edit = "global_name" }) }
         item { ListItem(headlineContent = { Text("Nome de usuário") }, supportingContent = { Text(me.username) }, modifier = Modifier.clickable { newValue = me.username; edit = "username" }) }
         item { ListItem(headlineContent = { Text("E-mail") }, supportingContent = { Text(me.email?.let { e -> e.take(2) + "•••" + e.substringAfter('@').let { "@$it" } } ?: "—") }, modifier = Modifier.clickable { edit = "email" }) }
-        item { ListItem(headlineContent = { Text("Telefone") }, supportingContent = { Text(me.phone?.let { "•••" + it.takeLast(4) } ?: "Nenhum") }) }
+        item { PhoneRow() }
         item { ListItem(headlineContent = { Text("Autenticação em dois fatores") }, supportingContent = { Text(if (me.mfaEnabled) "Ativada" else "Desativada") }, leadingContent = { Icon(Icons.Default.Lock, null) }, modifier = Modifier.clickable { app.push(Screen.TwoFactor) }) }
         item { ListItem(headlineContent = { Text("Senha") }, supportingContent = { Text("Alterar senha") }, modifier = Modifier.clickable { edit = "password" }) }
         item { SectionLabel("HypeSquad") }
@@ -271,6 +287,7 @@ private fun PrivacyPage() {
                 }
             }
         }
+        item { DataAndFamilySection() }
     }
 }
 
@@ -392,6 +409,12 @@ private fun AdvancedPage(app: AppState) {
             ListItem(
                 headlineContent = { Text("Depuração e logs") }, supportingContent = { Text("Requisições, eventos do Gateway, erros e estado interno") },
                 leadingContent = { Icon(Icons.Default.BugReport, null) }, modifier = Modifier.clickable { app.push(Screen.Logs) },
+            )
+        }
+        item {
+            ListItem(
+                headlineContent = { Text("Explorador da API") }, supportingContent = { Text("Todos os endpoints do discord.food, com parâmetros e resposta") },
+                leadingContent = { Icon(Icons.Default.Api, null) }, modifier = Modifier.clickable { app.push(Screen.ApiExplorer) },
             )
         }
         item { SwitchRow("Modo desenvolvedor", "Mostra opções para copiar IDs", p.devMode, { p.devMode = it }) }

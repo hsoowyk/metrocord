@@ -180,7 +180,9 @@ class GatewayStoreTest {
     }
 
     @Test fun a09_ackOnOpen() {
-        // Garante que o canal tem algo não lido, independente da ordem dos testes.
+        // Garante que o canal tem algo não lido, independente da ordem dos testes
+        // (um teste anterior pode ter deixado o canal aberto, o que marcaria a mensagem como lida).
+        Client.visibleChannel = null
         val id = Fx.sf(0.0, 91)
         fake.dispatch("MESSAGE_CREATE", Fx.msg(id, Fx.GENERAL, Fx.u(Fx.KYO), "não lida", Fx.GUILD))
         waitUntil(what = "canal não lido") { s.isUnread(s.channels[Fx.GENERAL]!!) }
