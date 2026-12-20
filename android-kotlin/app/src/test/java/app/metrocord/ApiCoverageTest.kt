@@ -28,13 +28,21 @@ import kotlin.reflect.jvm.jvmErasure
 class ApiCoverageTest {
     data class Doc(val group: String, val method: String, val segments: List<String>, val name: String)
 
-    private val docs: List<Doc> = javaClass.classLoader!!.getResourceAsStream("endpoints.tsv")!!.bufferedReader().readLines()
+    private val docs: List<Doc> = File("src/main/assets/endpoints.tsv").readLines()
         .mapNotNull { l -> l.split('\t').takeIf { it.size >= 4 }?.let { Doc(it[0], it[1], it[2].substringBefore('?').trim('/').split('/'), it[3]) } }
 
-    private fun match(method: String, path: String): Doc? {
+    private fun match(method: String, path: String): Doc? = matches(method, path).firstOrNull()
+
+    /** Documentos com a mesma rota (ex.: webhook comum e de interação) empatam e contam juntos. */
+    private fun matches(method: String, path: String): List<Doc> {
         val seg = path.substringBefore('?').trim('/').split('/')
-        return docs.firstOrNull { d ->
-            d.method == method && d.segments.size == seg.size && d.segments.zip(seg).all { (a, b) -> (a.startsWith("{") && a.endsWith("}")) || a == b || java.net.URLDecoder.decode(b, "UTF-8") == a }
+        fun lit(a: String, b: String) = a == b || java.net.URLDecoder.decode(b, "UTF-8") == a
+        return docs.filter { d ->
+            d.method == method && d.segments.size == seg.size && d.segments.zip(seg).all { (a, b) -> (a.startsWith("{") && a.endsWith("}")) || lit(a, b) }
+        }.let { c ->
+            val score = { d: Doc -> d.segments.zip(seg).count { (a, b) -> !a.startsWith("{") && lit(a, b) } }
+            val best = c.maxOfOrNull(score) ?: return emptyList()
+            c.filter { score(it) == best }
         }
     }
 
@@ -62,13 +70,15 @@ class ApiCoverageTest {
         Rest.token = "fake-token"
         val rows = mutableListOf<String>()
         val problems = mutableListOf<String>()
-        val functions = Api::class.declaredMemberFunctions.filter { it.isSuspend && it.visibility == kotlin.reflect.KVisibility.PUBLIC }.sortedBy { it.name }
-        for (f in functions) {
+        val owners = listOf<Any>(Api, app.metrocord.net.Endpoints)
+        val functions = owners.flatMap { o -> o::class.declaredMemberFunctions.filter { it.isSuspend && it.visibility == kotlin.reflect.KVisibility.PUBLIC }.sortedBy { it.name }.map { o to it } }
+        val hit = HashSet<Doc>()
+        for ((owner, f) in functions) {
             val mark = Env.fake.requests.size
             val args = mutableMapOf<KParameter, Any?>()
             f.parameters.forEach { p ->
                 when {
-                    p.kind == KParameter.Kind.INSTANCE -> args[p] = Api
+                    p.kind == KParameter.Kind.INSTANCE -> args[p] = owner
                     p.isOptional -> {}
                     else -> args[p] = arg(p)
                 }
@@ -82,8 +92,9 @@ class ApiCoverageTest {
             }
             for (r in reqs.distinctBy { it.method + it.path }) {
                 val doc = match(r.method, r.path)
-                if (doc == null) problems += "${f.name}: ${r.method} ${r.path} não está documentado"
-                assertTrue("Authorization enviado em ${f.name}", r.headers["authorization"] == "fake-token" || r.path.startsWith("/auth/"))
+                if (doc == null) problems += "${f.name}: ${r.method} ${r.path} não está documentado" else hit += matches(r.method, r.path)
+                val unauthed = r.path.startsWith("/api/v9/auth/") || r.path.startsWith("/auth/") || "unique-username/" in r.path || "reporting/unauthenticated" in r.path
+                assertTrue("Authorization enviado em ${f.name}", r.headers["authorization"] == "fake-token" || unauthed)
                 rows += "| `${f.name}` | ${r.method} | `${r.path}` | ${doc?.let { "✅ ${it.name} (${it.group})" } ?: "❌ não documentado"} |"
             }
         }
@@ -92,11 +103,14 @@ class ApiCoverageTest {
             appendLine("Funções testadas: ${functions.size} · Endpoints documentados: ${docs.size} · Problemas: ${problems.size}\n")
             appendLine("| Função | Método | Rota chamada | Documentação |"); appendLine("|---|---|---|---|")
             rows.forEach(::appendLine)
-            val used = rows.mapNotNull { Regex("✅ (.+) \\(").find(it)?.groupValues?.get(1) }.toSet()
-            appendLine("\n## Endpoints documentados ainda não usados (${docs.count { it.name !in used }})\n")
-            docs.filter { it.name !in used }.groupBy { it.group }.forEach { (g, l) -> appendLine("- **$g**: " + l.joinToString(", ") { it.name }) }
+            appendLine("\n## Endpoints documentados sem função (${docs.count { it !in hit }})\n")
+            docs.filter { it !in hit }.groupBy { it.group }.forEach { (g, l) -> appendLine("- **$g**: " + l.joinToString(", ") { "${it.method} ${it.name}" }) }
         }
         File("build/reports").mkdirs(); File("build/reports/api-coverage.md").writeText(report)
         assertTrue("Problemas na API:\n" + problems.joinToString("\n"), problems.isEmpty())
+        val missing = docs.filter { it !in hit }
+        // Lido por tools/gen_endpoints.py para gerar as funções que faltam.
+        File("build/reports/api-missing.tsv").writeText(missing.joinToString("") { "${it.method}\t/${it.segments.joinToString("/")}\n" })
+        assertTrue("Endpoints sem função (${missing.size}):\n" + missing.joinToString("\n") { "${it.method} /${it.segments.joinToString("/")} — ${it.name}" }, missing.isEmpty())
     }
 }

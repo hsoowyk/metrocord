@@ -2,7 +2,7 @@ package app.metrocord.voice
 
 import app.metrocord.Log
 
-/** Carrega libmetrodave.so (libdave + Opus). Só existe para arm64-v8a. */
+/** Carrega libmetrodave.so (libdave + Opus): arm64-v8a, armeabi-v7a e x86_64. */
 object NativeLib {
     val loaded: Boolean by lazy {
         try { System.loadLibrary("metrodave"); true } catch (e: Throwable) { Log.w("voz", "biblioteca nativa indisponível: ${e.message}"); false }

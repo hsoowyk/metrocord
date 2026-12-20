@@ -82,15 +82,15 @@ endpoints de desenvolvedor de aplicativos.
 
 ## Biblioteca nativa (chamadas)
 
-`app/src/main/jniLibs/arm64-v8a/libmetrodave.so` (~2,7 MB) junta libdave, mlspp,
+`app/src/main/jniLibs/<abi>/libmetrodave.so` (arm64-v8a ~2,7 MB, armeabi-v7a ~1,7 MB, x86_64 ~3 MB) junta libdave, mlspp,
 BoringSSL e Opus, com uma camada JNI própria em `native/jni`. Para recompilar (NDK r29
 e CMake 3.31 no SDK):
 
 ```sh
-native/build-dave.sh   # baixa as versões fixadas, compila e copia .so + licenças
+for abi in arm64-v8a armeabi-v7a x86_64; do native/build-dave.sh $abi; done   # baixa, compila e copia .so + licenças
 ```
 
-Só há build arm64-v8a; em aparelhos de 32 bits o app funciona sem chamadas. As
+Há builds para celulares de 64 e 32 bits (ARM) e para emuladores/Chromebooks (x86_64). As
 licenças (MIT, BSD-2, ISC/OpenSSL, BSD-3) ficam em `app/src/main/assets/licenses/`.
 
 ## Depuração

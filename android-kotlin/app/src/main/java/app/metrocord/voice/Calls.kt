@@ -49,7 +49,7 @@ object Calls {
     fun lastHeard(userId: Long): Long = if (userId == Client.store.me?.id) { if (engine?.selfSpeaking == true) System.currentTimeMillis() else 0 } else engine?.lastHeard?.get(userId) ?: 0
 
     fun join(guildId: Long?, channelId: Long) {
-        if (!supported) { Client.toast("Chamadas precisam de um celular de 64 bits (arm64)"); return }
+        if (!supported) { Client.toast("Chamadas não são suportadas neste aparelho (biblioteca nativa indisponível)"); return }
         if (this.channelId == channelId && phase != Phase.IDLE) return
         if (this.channelId != null) teardown()
         Log.i("voz", "entrando em $channelId (servidor ${guildId ?: "DM"})")
